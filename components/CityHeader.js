@@ -7,12 +7,13 @@ import { formatClock, formatDate } from "../utils/time";
 
 /* ------------------------------------------------------------------
  * CityHeader — city name (tap to open the city picker), the city's
- * local date + time, and a sound on/off button on the right.
+ * local date + time, and two round buttons on the right: the morning
+ * notification bell and sound on/off.
  * Sits right under the phone's status bar using safe-area insets,
  * transparent so the sky shows through.
  * ------------------------------------------------------------------ */
 
-export default function CityHeader({ cityName, isHome, localTime, onPress, soundOn, onToggleSound }) {
+export default function CityHeader({ cityName, isHome, localTime, onPress, soundOn, onToggleSound, notesOn, onToggleNotes }) {
     const insets = useSafeAreaInsets();
 
     return (
@@ -29,14 +30,18 @@ export default function CityHeader({ cityName, isHome, localTime, onPress, sound
                 </Text>
             </View>
 
-            <TouchableOpacity style={styles.soundButton} onPress={onToggleSound} hitSlop={10} activeOpacity={0.7}>
-                <MaterialCommunityIcons
-                    name={soundOn ? "volume-high" : "volume-off"}
-                    size={22}
-                    color={soundOn ? "#fff" : "rgba(255,255,255,0.55)"}
-                />
-            </TouchableOpacity>
+            <RoundButton icon={notesOn ? "bell-ring-outline" : "bell-off-outline"} on={notesOn} onPress={onToggleNotes} />
+            <RoundButton icon={soundOn ? "volume-high" : "volume-off"} on={soundOn} onPress={onToggleSound} />
         </View>
+    );
+}
+
+// Small translucent circle; dimmed icon when the feature is off
+function RoundButton({ icon, on, onPress }) {
+    return (
+        <TouchableOpacity style={styles.roundButton} onPress={onPress} hitSlop={6} activeOpacity={0.7}>
+            <MaterialCommunityIcons name={icon} size={21} color={on ? "#fff" : "rgba(255,255,255,0.55)"} />
+        </TouchableOpacity>
     );
 }
 
@@ -71,8 +76,9 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: "rgba(255,255,255,0.8)",
     },
-    soundButton: {
+    roundButton: {
         marginTop: 4,
+        marginLeft: 8,
         width: 40,
         height: 40,
         borderRadius: 20,

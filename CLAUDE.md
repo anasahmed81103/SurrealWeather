@@ -61,6 +61,7 @@ components/             # UI pieces (header, cards, picker) + theme.js (fonts, c
 components/details/     # detail tiles (sun arc, wind, gauges, moon)
 components/scene/       # animated weather background layers (SVG + Animated)
 components/scene/skyline/ # landmark skylines on the horizon (one file per landmark)
+notifications/          # 7:30 AM forecast notification (message text, tips, scheduling)
 widgets/                # Android home-screen widgets (layouts, painted SVG sky, data, task handler, updateWidget)
 modules/widget-clock/   # local native module: Clock & Weather widgets (Kotlin + XML, TextClock)
 services/               # API calls (http, weatherApi, geocodingApi)
@@ -97,6 +98,14 @@ the other way), no images. Colours are never fixed: `skylineColors.js` mixes the
 with dark ink per time of day + weather. Only the lights animate (opacity, native driver);
 floodlights come on fully only at night, so sunsets stay a dark silhouette. Preview with
 `DEBUG_SCENE = { code: 0, phase: "dusk", landmark: "eiffelTower" }` (or a region id, e.g. "europeTown").
+
+Morning notification (`expo-notifications`, local only, no push): while the setting is on,
+each home-city forecast reschedules one 7:30 note per day of the 7-day forecast plus a "come back"
+note the morning after it ends (`notifications/scheduleDaily.js`). No background task, no extra
+network. Text in `notifications/dailyMessage.js`; feature tips (`notifications/tips.js`) ride on the
+2nd and 5th notes, each shown once, widget tips skipped if a widget is placed. Permission is never
+asked cold: `components/DailyNotePrompt.js` offers it once, the header bell toggles it
+(`hooks/useDailyNotes.js`). Status-bar icon: `scripts/buildNotificationIcon.py`.
 
 City search: offline list first (`utils/citySearch.js`, typo-tolerant), Open-Meteo online search
 only as a debounced backup for small towns.

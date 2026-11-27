@@ -51,6 +51,13 @@
       ],
       "expo-asset",
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#0E0C3F"
+        }
+      ],
+      [
         "react-native-android-widget",
         {
           "fonts": [

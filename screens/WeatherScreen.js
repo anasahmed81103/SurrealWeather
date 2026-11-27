@@ -9,6 +9,7 @@ import useMinuteTick from "../hooks/useMinuteTick";
 import useSoundSetting from "../hooks/useSoundSetting";
 import useAmbientSound from "../hooks/useAmbientSound";
 import useClimateHistory from "../hooks/useClimateHistory";
+import useDailyNotes from "../hooks/useDailyNotes";
 import { cityNow, deviceOffsetSeconds, getDayPhase, parseCityTime } from "../utils/time";
 import { getAmbience, getMusic } from "../utils/ambience";
 import { getMoonPhase } from "../utils/moonPhase";
@@ -23,6 +24,7 @@ import HourlyChart from "../components/HourlyChart";
 import DailyForecast from "../components/DailyForecast";
 import WeatherDetails from "../components/WeatherDetails";
 import HistoryCard from "../components/details/HistoryCard";
+import DailyNotePrompt from "../components/DailyNotePrompt";
 import StatusMessage from "../components/StatusMessage";
 import FadeIn from "../components/FadeIn";
 import { colors, fonts } from "../components/theme";
@@ -33,7 +35,8 @@ import { colors, fonts } from "../components/theme";
  *   [animated WeatherScene, full screen, drifts up slightly on scroll]
  *   CityHeader          (right under the status bar)
  *   ScrollView          (pull down to refresh)
- *     CurrentWeather → HourlyChart → DailyForecast → HistoryCard → WeatherDetails
+ *     CurrentWeather → HourlyChart → DailyForecast → (DailyNotePrompt, once)
+ *       → HistoryCard → WeatherDetails
  *     (most-used first: now, next hours, the week; then the 10-year story;
  *      then the detail tiles and the sun/moon arcs)
  *     (cards fade in one after another)
@@ -89,6 +92,9 @@ export default function WeatherScreen() {
         ready ? weather : null
     );
 
+    // 7:30 AM forecast notification (home city only), offered once by a card
+    const notes = useDailyNotes(city?.name, weather, isHome);
+
     // Scroll position drives the hero fade and the sky parallax (all on the native thread)
     const scrollY = useRef(new Animated.Value(0)).current;
     const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true });
@@ -101,6 +107,8 @@ export default function WeatherScreen() {
     const onToggleSound = () => { tap(); toggleSound(); };
     const openPicker = () => { tap(); setPickerOpen(true); };
     const openOutlook = () => { tap(); setOutlookOpen(true); };
+    const onToggleNotes = () => { tap(); notes.toggle(); };
+    const onEnableNotes = () => { tap(); notes.enable(); };
 
     return (
         <View style={styles.screen}>
@@ -123,6 +131,8 @@ export default function WeatherScreen() {
                 onPress={openPicker}
                 soundOn={soundOn}
                 onToggleSound={onToggleSound}
+                notesOn={notes.notesOn}
+                onToggleNotes={onToggleNotes}
             />
 
             {ready ? (
@@ -143,6 +153,11 @@ export default function WeatherScreen() {
                     <FadeIn delay={STAGGER_MS * 2}>
                         <DailyForecast daily={weather.daily} currentTemp={weather.current.temperature_2m} />
                     </FadeIn>
+                    {notes.askVisible && isHome && (
+                        <FadeIn delay={STAGGER_MS * 3}>
+                            <DailyNotePrompt onEnable={onEnableNotes} onDismiss={notes.dismiss} />
+                        </FadeIn>
+                    )}
                     {historyStatus !== "none" && (
                         <FadeIn delay={STAGGER_MS * 3}>
                             <HistoryCard history={history} daily={weather.daily} onExplore={openOutlook} />

@@ -12,6 +12,22 @@ import { getHomeWeather } from "./homeWeather";
  * Fire-and-forget: never throws, never blocks the app.
  * ------------------------------------------------------------------ */
 
+/** True if any of our widgets is on the home screen (false where widgets don't exist). */
+export async function hasHomeWidget() {
+    if (Platform.OS !== "android") return false;
+    try {
+        const { getWidgetInfo } = require("react-native-android-widget");
+        const { WIDGET_NAME } = require("./WeatherWidget");
+        const { CLOCK_WIDGETS } = require("./clockWidget");
+        for (const name of [WIDGET_NAME, ...Object.keys(CLOCK_WIDGETS)]) {
+            if ((await getWidgetInfo(name)).length > 0) return true;
+        }
+    } catch (err) {
+        console.log("[widget] can't check widgets here:", err.message);
+    }
+    return false;
+}
+
 export async function updateWidget() {
     if (Platform.OS !== "android") return;
     try {
