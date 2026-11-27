@@ -107,6 +107,10 @@ network. Text in `notifications/dailyMessage.js`; feature tips (`notifications/t
 asked cold: `components/DailyNotePrompt.js` offers it once, the header bell toggles it
 (`hooks/useDailyNotes.js`). Status-bar icon: `scripts/buildNotificationIcon.py`.
 
+App icons (icon, adaptive foreground, splash, favicon) are generated from `assets/brand/logo2.png`
+by `python scripts/buildAppIcons.py .` — don't edit them by hand. Brand navy `#131C3D` (the logo's
+background) is used for the adaptive-icon background, splash and notification colour in app.json.
+
 City search: offline list first (`utils/citySearch.js`, typo-tolerant), Open-Meteo online search
 only as a debounced backup for small towns.
 
@@ -134,6 +138,8 @@ Three widgets, all registered in app.json (so the library handles add / resize /
 - Use `react-native-safe-area-context` (not React Native's deprecated `SafeAreaView`).
 - Animations: React Native `Animated` with `useNativeDriver: true` (see `components/scene/useLoop.js`).
   Draw shapes with `react-native-svg`, but only animate the wrapping `Animated.View` (transform/opacity).
+- UI motion outside the scene follows the same rule: buttons use `components/PressableScale.js`
+  (spring press), temperatures are coloured with `utils/tempColor.js` (hourly curve, 7-day bars).
 - Fonts/colours come from `components/theme.js`. Use `fontFamily` (Outfit weights), never `fontWeight`.
 - Icons: `import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons"`
   (importing from "@expo/vector-icons" bundles every icon font, ~4 MB).

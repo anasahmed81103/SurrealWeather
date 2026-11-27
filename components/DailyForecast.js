@@ -4,12 +4,15 @@ import { LinearGradient } from "expo-linear-gradient";
 import GlassCard from "./GlassCard";
 import WeatherIcon from "./WeatherIcon";
 import { formatDay, parseCityTime } from "../utils/time";
+import { tempColor } from "../utils/tempColor";
 import { colors, fonts } from "./theme";
 
 /* ------------------------------------------------------------------
  * DailyForecast — 7 days. Each row: day, icon, rain chance and a
  * temperature bar placed on the week's min→max scale, so warmer and
  * cooler days stand out. Today's bar shows a dot for "now".
+ * Bars are coloured by the real temperatures (utils/tempColor.js):
+ * a cold day is a blue bar, a hot one runs yellow → red.
  * ------------------------------------------------------------------ */
 
 const RAIN_CHANCE_MIN = 20;
@@ -21,12 +24,12 @@ function TempBar({ low, high, weekMin, weekSpan, now }) {
     return (
         <View style={styles.track}>
             <LinearGradient
-                colors={["#7DD3FC", "#FCD34D", "#FB923C"]}
+                colors={[tempColor(low), tempColor((low + high) / 2), tempColor(high)]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={[styles.fill, { left: `${pct(low)}%`, width: `${width}%` }]}
             />
-            {now != null && <View style={[styles.nowDot, { left: `${pct(now)}%` }]} />}
+            {now != null && <View style={[styles.nowDot, { left: `${pct(now)}%`, backgroundColor: tempColor(now) }]} />}
         </View>
     );
 }
@@ -92,8 +95,7 @@ const styles = StyleSheet.create({
         height: 12,
         marginLeft: -6,
         borderRadius: 6,
-        backgroundColor: "#FFFFFF",
         borderWidth: 2,
-        borderColor: "rgba(12,20,38,0.6)",
+        borderColor: "#FFFFFF",
     },
 });

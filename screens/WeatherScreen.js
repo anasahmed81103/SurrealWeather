@@ -13,6 +13,7 @@ import useDailyNotes from "../hooks/useDailyNotes";
 import { cityNow, deviceOffsetSeconds, getDayPhase, parseCityTime } from "../utils/time";
 import { getAmbience, getMusic } from "../utils/ambience";
 import { getMoonPhase } from "../utils/moonPhase";
+import { getWeatherInfo } from "../utils/weatherCodes";
 
 import WeatherScene from "../components/scene/WeatherScene";
 import { pickLandmark } from "../components/scene/skyline";
@@ -133,6 +134,9 @@ export default function WeatherScreen() {
                 onToggleSound={onToggleSound}
                 notesOn={notes.notesOn}
                 onToggleNotes={onToggleNotes}
+                scrollY={ready ? scrollY : null}
+                temp={weather?.current.temperature_2m}
+                label={weather ? getWeatherInfo(weather.current.weather_code).label : ""}
             />
 
             {ready ? (

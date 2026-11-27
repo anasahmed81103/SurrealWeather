@@ -12,7 +12,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0E0C3F"
+        "backgroundColor": "#131C3D"
       },
       "permissions": [
         "android.permission.MODIFY_AUDIO_SETTINGS"
@@ -36,7 +36,7 @@
         {
           "image": "./assets/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#0E0C3F",
+          "backgroundColor": "#131C3D",
           "imageWidth": 200
         }
       ],
@@ -54,7 +54,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#0E0C3F"
+          "color": "#131C3D"
         }
       ],
       [

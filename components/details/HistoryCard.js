@@ -1,6 +1,7 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import PressableScale from "../PressableScale";
 import GlassCard from "../GlassCard";
 import HistoryBars from "./HistoryBars";
 import { getClimateStats } from "../../utils/climateStats";
@@ -89,10 +90,10 @@ export default function HistoryCard({ history, daily, onExplore }) {
                 </Fact>
             </View>
 
-            <TouchableOpacity onPress={onExplore} style={styles.explore} activeOpacity={0.7}>
+            <PressableScale onPress={onExplore} style={styles.explore} scaleTo={0.97}>
                 <Text style={styles.exploreText}>Explore the year</Text>
                 <MaterialCommunityIcons name="chevron-right" size={18} color={colors.accent} />
-            </TouchableOpacity>
+            </PressableScale>
         </GlassCard>
     );
 }

@@ -1,5 +1,5 @@
-import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Animated, Easing, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import GlassCard from "../GlassCard";
 import { colors, fonts } from "../theme";
@@ -10,10 +10,26 @@ import { colors, fonts } from "../theme";
  *
  *  fraction: 0–1 position of the marker
  *  scale:    gradient colours, low → high
+ *
+ * The marker glides from the start of the bar to its value once the bar
+ * has been measured (translateX on the native driver, so it stays smooth).
  * ------------------------------------------------------------------ */
 
 export default function GaugeCard({ title, icon, value, unit, note, fraction, scale, style }) {
-    const left = `${Math.min(1, Math.max(0, fraction)) * 100}%`;
+    const f = Math.min(1, Math.max(0, fraction));
+    const [barWidth, setBarWidth] = useState(0);
+    const glide = useRef(new Animated.Value(0)).current;
+
+    useEffect(() => {
+        if (!barWidth) return;
+        Animated.timing(glide, {
+            toValue: f * barWidth,
+            duration: 1100,
+            delay: 350,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+        }).start();
+    }, [barWidth, f]);
 
     return (
         <GlassCard title={title} icon={icon} style={style}>
@@ -23,9 +39,9 @@ export default function GaugeCard({ title, icon, value, unit, note, fraction, sc
             </Text>
             <Text style={styles.note}>{note}</Text>
 
-            <View style={styles.bar}>
+            <View style={styles.bar} onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}>
                 <LinearGradient colors={scale} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.gradient} />
-                <View style={[styles.marker, { left }]} />
+                <Animated.View style={[styles.marker, { transform: [{ translateX: glide }] }]} />
             </View>
         </GlassCard>
     );
@@ -39,6 +55,7 @@ const styles = StyleSheet.create({
     gradient: { height: 4, borderRadius: 2, opacity: 0.9 },
     marker: {
         position: "absolute",
+        left: 0,
         width: 12,
         height: 12,
         marginLeft: -6,

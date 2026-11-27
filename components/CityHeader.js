@@ -1,8 +1,9 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Animated, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { fonts } from "./theme";
+import PressableScale from "./PressableScale";
+import { colors, fonts, textShadow } from "./theme";
 import { formatClock, formatDate } from "../utils/time";
 
 /* ------------------------------------------------------------------
@@ -11,23 +12,44 @@ import { formatClock, formatDate } from "../utils/time";
  * notification bell and sound on/off.
  * Sits right under the phone's status bar using safe-area insets,
  * transparent so the sky shows through.
+ *
+ * Compact mode: once the big temperature has scrolled away (`scrollY`),
+ * the date line crossfades into "21° · Clear · 10:42", so the essentials
+ * stay in view. Opacity only, native driver.
  * ------------------------------------------------------------------ */
 
-export default function CityHeader({ cityName, isHome, localTime, onPress, soundOn, onToggleSound, notesOn, onToggleNotes }) {
+// Scroll range (px) over which the date line turns into the compact line
+const SWAP = [120, 200];
+
+export default function CityHeader({ cityName, isHome, localTime, onPress, soundOn, onToggleSound, notesOn, onToggleNotes, scrollY, temp, label }) {
     const insets = useSafeAreaInsets();
+    const compact = scrollY && temp != null;
+    const dateOpacity = compact ? scrollY.interpolate({ inputRange: SWAP, outputRange: [1, 0], extrapolate: "clamp" }) : 1;
+    const nowOpacity = compact ? scrollY.interpolate({ inputRange: SWAP, outputRange: [0, 1], extrapolate: "clamp" }) : 0;
+    const nowShift = compact ? scrollY.interpolate({ inputRange: SWAP, outputRange: [6, 0], extrapolate: "clamp" }) : 0;
 
     return (
         <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
             <View style={styles.left}>
-                <TouchableOpacity style={styles.cityButton} onPress={onPress} activeOpacity={0.7}>
+                <PressableScale style={styles.cityButton} onPress={onPress} scaleTo={0.96}>
                     <MaterialCommunityIcons name={isHome ? "home-map-marker" : "map-marker"} size={20} color="#fff" />
                     <Text style={styles.city} numberOfLines={1}>{cityName}</Text>
                     <MaterialCommunityIcons name="chevron-down" size={22} color="rgba(255,255,255,0.8)" />
-                </TouchableOpacity>
+                </PressableScale>
 
-                <Text style={styles.date}>
-                    {formatDate(localTime)}  ·  {formatClock(localTime)}
-                </Text>
+                <View style={styles.subLine}>
+                    <Animated.Text style={[styles.date, { opacity: dateOpacity }]}>
+                        {formatDate(localTime)}  ·  {formatClock(localTime)}
+                    </Animated.Text>
+                    {compact && (
+                        <Animated.Text
+                            numberOfLines={1}
+                            style={[styles.date, styles.now, { opacity: nowOpacity, transform: [{ translateY: nowShift }] }]}
+                        >
+                            <Text style={styles.nowTemp}>{Math.round(temp)}°</Text>  {label}  ·  {formatClock(localTime)}
+                        </Animated.Text>
+                    )}
+                </View>
             </View>
 
             <RoundButton icon={notesOn ? "bell-ring-outline" : "bell-off-outline"} on={notesOn} onPress={onToggleNotes} />
@@ -39,9 +61,9 @@ export default function CityHeader({ cityName, isHome, localTime, onPress, sound
 // Small translucent circle; dimmed icon when the feature is off
 function RoundButton({ icon, on, onPress }) {
     return (
-        <TouchableOpacity style={styles.roundButton} onPress={onPress} hitSlop={6} activeOpacity={0.7}>
+        <PressableScale style={[styles.roundButton, on && styles.roundOn]} onPress={onPress} hitSlop={6} scaleTo={0.85}>
             <MaterialCommunityIcons name={icon} size={21} color={on ? "#fff" : "rgba(255,255,255,0.55)"} />
-        </TouchableOpacity>
+        </PressableScale>
     );
 }
 
@@ -69,13 +91,16 @@ const styles = StyleSheet.create({
         textShadowOffset: { width: 0, height: 1 },
         textShadowRadius: 4,
     },
+    subLine: { marginTop: 2, marginLeft: 26 },
     date: {
-        marginTop: 2,
-        marginLeft: 26,
         fontFamily: fonts.light,
         fontSize: 14,
         color: "rgba(255,255,255,0.8)",
+        ...textShadow,
     },
+    // Sits exactly over the date line
+    now: { position: "absolute", left: 0, right: 0, top: 0, color: colors.text },
+    nowTemp: { fontFamily: fonts.semibold, color: colors.warm },
     roundButton: {
         marginTop: 4,
         marginLeft: 8,
@@ -85,5 +110,8 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: "rgba(255,255,255,0.12)",
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.08)",
     },
+    roundOn: { backgroundColor: "rgba(255,255,255,0.18)", borderColor: "rgba(255,255,255,0.22)" },
 });

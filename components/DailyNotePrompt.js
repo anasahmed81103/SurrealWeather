@@ -1,6 +1,7 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import PressableScale from "./PressableScale";
 import GlassCard from "./GlassCard";
 import { colors, fonts } from "./theme";
 
@@ -27,13 +28,13 @@ export default function DailyNotePrompt({ onEnable, onDismiss }) {
             </View>
 
             <View style={styles.buttons}>
-                <TouchableOpacity onPress={onDismiss} style={styles.later} activeOpacity={0.7}>
+                <PressableScale onPress={onDismiss} style={styles.later}>
                     <Text style={styles.laterText}>Not now</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={onEnable} style={styles.enable} activeOpacity={0.8}>
+                </PressableScale>
+                <PressableScale onPress={onEnable} style={styles.enable}>
                     <MaterialCommunityIcons name="bell-ring-outline" size={16} color={colors.sheet} />
                     <Text style={styles.enableText}>Turn on</Text>
-                </TouchableOpacity>
+                </PressableScale>
             </View>
         </GlassCard>
     );
