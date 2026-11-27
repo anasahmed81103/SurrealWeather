@@ -123,6 +123,14 @@ App icons (icon, adaptive foreground, splash, favicon) are generated from `asset
 by `python scripts/buildAppIcons.py .` — don't edit them by hand. Brand navy `#131C3D` (the logo's
 background) is used for the adaptive-icon background, splash and notification colour in app.json.
 
+Share your sky (hero pill → `components/ShareSheet.js`): a still picture of the scene drawn in SVG
+(`components/share/`: `CardSky` sky + weather, `CardSkyline` the city's real skyline, `MiniLogo` vector
+app logo, `ShareCard` layout). Story 1080×1920 / Post 1080×1350. `utils/shareImage.js`: Svg
+`toDataURL` → PNG in the cache folder → `expo-sharing` (the phone's share sheet lists WhatsApp,
+Instagram/Facebook Stories etc.). No screenshot library. Story text/logo stay inside the
+Instagram/Facebook overlay insets (`SAFE` in ShareCard). `expo-sharing`'s config plugin is left OUT
+of app.json on purpose: it only adds "receive shares" intent filters we don't want.
+
 City search: offline list first (`utils/citySearch.js`, typo-tolerant), Open-Meteo online search
 only as a debounced backup for small towns.
 

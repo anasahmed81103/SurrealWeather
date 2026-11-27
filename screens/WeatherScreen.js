@@ -30,6 +30,7 @@ import WeatherDetails from "../components/WeatherDetails";
 import HistoryCard from "../components/details/HistoryCard";
 import OfferCard from "../components/OfferCard";
 import SettingsSheet from "../components/SettingsSheet";
+import ShareSheet from "../components/ShareSheet";
 import StatusMessage from "../components/StatusMessage";
 import FadeIn from "../components/FadeIn";
 import { colors, fonts } from "../components/theme";
@@ -47,6 +48,7 @@ import { colors, fonts } from "../components/theme";
  *     (cards fade in one after another)
  *   CityPicker          (bottom sheet)
  *   SettingsSheet       (units, sound, morning note, widget — ⚙ in the header)
+ *   ShareSheet          ("Share your sky" picture, from the hero)
  *   ClimateScreen       (full-screen outlook, from "Explore the year")
  *
  * All data/state comes from useCityWeather().
@@ -67,6 +69,7 @@ export default function WeatherScreen() {
     const [pickerOpen, setPickerOpen] = useState(false);
     const [outlookOpen, setOutlookOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
+    const [shareOpen, setShareOpen] = useState(false);
     const { city, isHome, cities, weather, status, refreshing, refresh, selectCity, addPlace, removeCity, makeHome } =
         useCityWeather();
 
@@ -123,6 +126,7 @@ export default function WeatherScreen() {
     const openOutlook = () => { tap(); setOutlookOpen(true); };
     const onToggleNotes = () => { tap(); notes.toggle(); };
     const openSettings = () => { tap(); setSettingsOpen(true); };
+    const openShare = () => { tap(); setShareOpen(true); };
     const onAddWidget = () => { tap(); pinWidget(); };
     const offerActions = {
         sound: { accept: () => { setSound(true); offers.done("sound"); }, dismiss: () => offers.done("sound") },
@@ -167,7 +171,7 @@ export default function WeatherScreen() {
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
                 >
                     <FadeIn delay={0}>
-                        <CurrentWeather weather={weather} scrollY={scrollY} />
+                        <CurrentWeather weather={weather} scrollY={scrollY} onShare={openShare} />
                     </FadeIn>
                     <FadeIn delay={STAGGER_MS * 1}>
                         <HourlyChart hourly={weather.hourly} />
@@ -221,6 +225,21 @@ export default function WeatherScreen() {
                 notesOn={notes.notesOn}
                 onToggleNotes={onToggleNotes}
                 onAddWidget={canPinWidget ? onAddWidget : null}
+            />
+
+            {/* The share picture is a still of the same scene: same sky, skyline and moon */}
+            <ShareSheet
+                visible={shareOpen}
+                onClose={() => setShareOpen(false)}
+                scene={{
+                    city: city?.name,
+                    weather,
+                    localTime,
+                    kind: getWeatherInfo(sceneCode).kind,
+                    phase: scenePhase,
+                    landmark,
+                    moonPhase,
+                }}
             />
 
             <ClimateScreen visible={outlookOpen} city={city} cities={cities} onClose={() => setOutlookOpen(false)} />

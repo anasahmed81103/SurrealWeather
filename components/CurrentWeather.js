@@ -4,17 +4,19 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { getWeatherInfo } from "../utils/weatherCodes";
 import { getSummary } from "../utils/summary";
 import { temp } from "../utils/units";
+import PressableScale from "./PressableScale";
 import { colors, fonts, textShadow } from "./theme";
 
 /* ------------------------------------------------------------------
  * CurrentWeather — the hero: giant thin temperature, condition,
- * high / low / feels-like and a one-line summary of what's coming.
+ * high / low / feels-like, a one-line summary of what's coming and a
+ * "Share your sky" button (opens components/ShareSheet.js).
  *
  * `scrollY` (Animated value) makes it drift down and fade as you
  * scroll, and stretch a little when you pull down.
  * ------------------------------------------------------------------ */
 
-export default function CurrentWeather({ weather, scrollY }) {
+export default function CurrentWeather({ weather, scrollY, onShare }) {
     const { current, daily } = weather;
     const { label } = getWeatherInfo(current.weather_code);
     const high = temp(daily.temperature_2m_max[0]);
@@ -39,6 +41,13 @@ export default function CurrentWeather({ weather, scrollY }) {
                 <MaterialCommunityIcons name="creation" size={14} color={colors.warm} />
                 <Text style={styles.summaryText}>{getSummary(weather)}</Text>
             </View>
+
+            {onShare && (
+                <PressableScale onPress={onShare} style={styles.share} scaleTo={0.94}>
+                    <MaterialCommunityIcons name="share-variant-outline" size={15} color={colors.text} />
+                    <Text style={styles.shareText}>Share your sky</Text>
+                </PressableScale>
+            )}
         </Animated.View>
     );
 }
@@ -69,4 +78,14 @@ const styles = StyleSheet.create({
         borderColor: colors.glassBorder,
     },
     summaryText: { marginLeft: 6, fontFamily: fonts.regular, fontSize: 14, color: colors.text },
+    share: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginTop: 10,
+        paddingHorizontal: 14,
+        paddingVertical: 7,
+        borderRadius: 18,
+        backgroundColor: "rgba(255,255,255,0.14)",
+    },
+    shareText: { marginLeft: 6, fontFamily: fonts.medium, fontSize: 13, color: colors.text },
 });
