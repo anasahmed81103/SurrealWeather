@@ -37,9 +37,11 @@ function clockData({ city, weather }, width, height, transparent) {
     const low = Math.round(daily.temperature_2m_min[0]);
 
     return {
-        city: city ?? "",
+        city: city ? `H ${high}° L ${low}° · ${city}` : `H ${high}° L ${low}°`,
         temp: `${Math.round(current.temperature_2m)}°`,
-        label: `${label} · H ${high}° L ${low}°`,
+        // Same two lines in every weather: condition alone, then high/low + city.
+        // High/low come first so a long city name (cut with "…") never hides them.
+        label,
         // Sky drawn at the widget's real size (dp), so it fits without stretching;
         // art smaller and higher than on the Weather widget, so it doesn't sit behind the temperature
         sky: transparent ? "" : skySvg(kind, night, Math.round(width), Math.round(height), RADIUS, CLOCK_ART_PLACE),

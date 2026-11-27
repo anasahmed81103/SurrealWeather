@@ -4,10 +4,14 @@
 
   [ painted sky (hidden in the transparent version) ]
    10:42                         [icon] 28°
-   Sat, 7 Nov              Sunny · H 31° L 19°
-                                      Karachi
+   Sat, 7 Nov                          Sunny
+                          H 31° L 19° · Karachi
 
   Text sits at the bottom so the sky's sun / clouds (top right) stay visible.
+
+  Same shape in every weather: the clock keeps its natural width and is
+  always ONE line (it never gets squeezed); the weather side takes the
+  rest, and its texts are single lines that end in "…" when too long.
   Only views Android allows in widgets: FrameLayout, LinearLayout,
   ImageView, TextView, TextClock.
 -->
@@ -34,11 +38,10 @@
         android:paddingRight="18dp"
         android:paddingBottom="14dp">
 
-        <!-- Left: the clock. TextClock follows the phone's 12/24-hour setting. -->
+        <!-- Left: the clock, natural width (never shrinks). TextClock follows the phone's 12/24-hour setting. -->
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:orientation="vertical">
 
             <TextClock
@@ -58,10 +61,12 @@
                 android:format24Hour="EEE, d MMM" />
         </LinearLayout>
 
-        <!-- Right: the weather -->
+        <!-- Right: the weather — fills the remaining width, so long texts end in "…" here -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="12dp"
             android:gravity="end"
             android:orientation="vertical">
 
@@ -90,13 +95,15 @@
             <TextView
                 android:id="@+id/widget_label"
                 style="@style/WidgetClock.Detail"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="end"
                 android:layout_height="wrap_content" />
 
             <TextView
                 android:id="@+id/widget_city"
                 style="@style/WidgetClock.Detail"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="end"
                 android:layout_height="wrap_content" />
         </LinearLayout>
     </LinearLayout>
