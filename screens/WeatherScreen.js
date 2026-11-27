@@ -10,6 +10,9 @@ import useSoundSetting from "../hooks/useSoundSetting";
 import useAmbientSound from "../hooks/useAmbientSound";
 import useClimateHistory from "../hooks/useClimateHistory";
 import useDailyNotes from "../hooks/useDailyNotes";
+import useUnits from "../hooks/useUnits";
+import useFirstRunOffers from "../hooks/useFirstRunOffers";
+import { canPinWidget, pinWidget } from "../widgets/pinWidget";
 import { cityNow, deviceOffsetSeconds, getDayPhase, parseCityTime } from "../utils/time";
 import { getAmbience, getMusic } from "../utils/ambience";
 import { getMoonPhase } from "../utils/moonPhase";
@@ -25,7 +28,8 @@ import HourlyChart from "../components/HourlyChart";
 import DailyForecast from "../components/DailyForecast";
 import WeatherDetails from "../components/WeatherDetails";
 import HistoryCard from "../components/details/HistoryCard";
-import DailyNotePrompt from "../components/DailyNotePrompt";
+import OfferCard from "../components/OfferCard";
+import SettingsSheet from "../components/SettingsSheet";
 import StatusMessage from "../components/StatusMessage";
 import FadeIn from "../components/FadeIn";
 import { colors, fonts } from "../components/theme";
@@ -36,12 +40,13 @@ import { colors, fonts } from "../components/theme";
  *   [animated WeatherScene, full screen, drifts up slightly on scroll]
  *   CityHeader          (right under the status bar)
  *   ScrollView          (pull down to refresh)
- *     CurrentWeather → HourlyChart → DailyForecast → (DailyNotePrompt, once)
+ *     CurrentWeather → HourlyChart → DailyForecast → (OfferCard: sound / notes / widget, once each)
  *       → HistoryCard → WeatherDetails
  *     (most-used first: now, next hours, the week; then the 10-year story;
  *      then the detail tiles and the sun/moon arcs)
  *     (cards fade in one after another)
  *   CityPicker          (bottom sheet)
+ *   SettingsSheet       (units, sound, morning note, widget — ⚙ in the header)
  *   ClimateScreen       (full-screen outlook, from "Explore the year")
  *
  * All data/state comes from useCityWeather().
@@ -61,10 +66,15 @@ export default function WeatherScreen() {
     const nowMs = useMinuteTick();
     const [pickerOpen, setPickerOpen] = useState(false);
     const [outlookOpen, setOutlookOpen] = useState(false);
+    const [settingsOpen, setSettingsOpen] = useState(false);
     const { city, isHome, cities, weather, status, refreshing, refresh, selectCity, addPlace, removeCity, makeHome } =
         useCityWeather();
 
-    const ready = status === "ready" && weather;
+    // °C/°F etc. — "auto" follows the HOME city's country (not the city being viewed)
+    const home = cities.find((c) => c.isDefault);
+    const { units, ready: unitsReady, change: changeUnits } = useUnits(home);
+
+    const ready = status === "ready" && weather && unitsReady; // wait for units, so °C never flashes before °F
 
     // City-local time drives the clock and the sky (dawn / day / dusk / night)
     const localTime = cityNow(weather?.utc_offset_seconds ?? deviceOffsetSeconds(), nowMs);
@@ -85,7 +95,7 @@ export default function WeatherScreen() {
 
     // A short ambient "sound moment" each time new weather loads
     // (app open, city change, pull-to-refresh) — `weather` is the trigger
-    const [soundOn, toggleSound] = useSoundSetting();
+    const [soundOn, toggleSound, setSound] = useSoundSetting();
     useAmbientSound(
         ready ? getAmbience(sceneCode, scenePhase) : null,
         ready ? getMusic(sceneCode, scenePhase, localTime.getUTCHours()) : null, // soft tune in serene moments
@@ -94,7 +104,10 @@ export default function WeatherScreen() {
     );
 
     // 7:30 AM forecast notification (home city only), offered once by a card
-    const notes = useDailyNotes(city?.name, weather, isHome);
+    const notes = useDailyNotes(city?.name, weather, isHome, units);
+
+    // One-time offer cards, one at a time: try sound → morning note → add a widget
+    const offers = useFirstRunOffers(notes.askVisible && isHome);
 
     // Scroll position drives the hero fade and the sky parallax (all on the native thread)
     const scrollY = useRef(new Animated.Value(0)).current;
@@ -109,7 +122,13 @@ export default function WeatherScreen() {
     const openPicker = () => { tap(); setPickerOpen(true); };
     const openOutlook = () => { tap(); setOutlookOpen(true); };
     const onToggleNotes = () => { tap(); notes.toggle(); };
-    const onEnableNotes = () => { tap(); notes.enable(); };
+    const openSettings = () => { tap(); setSettingsOpen(true); };
+    const onAddWidget = () => { tap(); pinWidget(); };
+    const offerActions = {
+        sound: { accept: () => { setSound(true); offers.done("sound"); }, dismiss: () => offers.done("sound") },
+        notes: { accept: () => notes.enable(), dismiss: () => notes.dismiss() },
+        widget: { accept: () => { pinWidget(); offers.done("widget"); }, dismiss: () => offers.done("widget") },
+    };
 
     return (
         <View style={styles.screen}>
@@ -132,8 +151,7 @@ export default function WeatherScreen() {
                 onPress={openPicker}
                 soundOn={soundOn}
                 onToggleSound={onToggleSound}
-                notesOn={notes.notesOn}
-                onToggleNotes={onToggleNotes}
+                onOpenSettings={openSettings}
                 scrollY={ready ? scrollY : null}
                 temp={weather?.current.temperature_2m}
                 label={weather ? getWeatherInfo(weather.current.weather_code).label : ""}
@@ -157,9 +175,13 @@ export default function WeatherScreen() {
                     <FadeIn delay={STAGGER_MS * 2}>
                         <DailyForecast daily={weather.daily} currentTemp={weather.current.temperature_2m} />
                     </FadeIn>
-                    {notes.askVisible && isHome && (
-                        <FadeIn delay={STAGGER_MS * 3}>
-                            <DailyNotePrompt onEnable={onEnableNotes} onDismiss={notes.dismiss} />
+                    {offers.offer && (
+                        <FadeIn key={offers.offer} delay={STAGGER_MS * 3}>
+                            <OfferCard
+                                offer={offers.offer}
+                                onAccept={() => { tap(); offerActions[offers.offer].accept(); }}
+                                onDismiss={() => { tap(); offerActions[offers.offer].dismiss(); }}
+                            />
                         </FadeIn>
                     )}
                     {historyStatus !== "none" && (
@@ -187,6 +209,18 @@ export default function WeatherScreen() {
                 onAddPlace={addPlace}
                 onRemove={removeCity}
                 onMakeHome={makeHome}
+            />
+
+            <SettingsSheet
+                visible={settingsOpen}
+                onClose={() => setSettingsOpen(false)}
+                units={units}
+                onUnits={changeUnits}
+                soundOn={soundOn}
+                onToggleSound={onToggleSound}
+                notesOn={notes.notesOn}
+                onToggleNotes={onToggleNotes}
+                onAddWidget={canPinWidget ? onAddWidget : null}
             />
 
             <ClimateScreen visible={outlookOpen} city={city} cities={cities} onClose={() => setOutlookOpen(false)} />

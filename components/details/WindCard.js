@@ -3,6 +3,7 @@ import { Animated, Easing, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, G, Path, Text as SvgText } from "react-native-svg";
 import GlassCard from "../GlassCard";
 import useLoop from "../scene/useLoop";
+import { wind, windUnit } from "../../utils/units";
 import { colors, fonts } from "../theme";
 
 /* ------------------------------------------------------------------
@@ -87,8 +88,8 @@ export default function WindCard({ speed = 0, direction = 0, style }) {
             <View style={styles.row}>
                 <View style={styles.texts}>
                     <Text style={styles.value}>
-                        {Math.round(speed)}
-                        <Text style={styles.unit}> km/h</Text>
+                        {wind(speed)}
+                        <Text style={styles.unit}> {windUnit()}</Text>
                     </Text>
                     <Text style={styles.note}>{describe(speed)}</Text>
                     <Text style={styles.note}>From {toCompass(direction)}</Text>

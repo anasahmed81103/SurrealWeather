@@ -17,10 +17,11 @@ import {
  * (we never fire the system popup without the user asking for it).
  * While "on", every new home-city forecast reschedules the week's notes.
  *
+ * `units` (from useUnits): changing °C/°F rewrites the scheduled notes.
  * Returns { notesOn, askVisible, enable, dismiss, toggle }.
  * ------------------------------------------------------------------ */
 
-export default function useDailyNotes(cityName, weather, isHome) {
+export default function useDailyNotes(cityName, weather, isHome, units) {
     const [choice, setChoice] = useState(null); // null while loading the setting
 
     const save = (value) => {
@@ -44,7 +45,7 @@ export default function useDailyNotes(cityName, weather, isHome) {
     // Keep the week's notes in step with the latest home forecast
     useEffect(() => {
         if (choice === "on" && isHome && weather) scheduleDailyNotes(cityName, weather);
-    }, [choice, isHome, weather, cityName]);
+    }, [choice, isHome, weather, cityName, units?.temp]);
 
     const enable = async () => {
         const result = await requestPermission();

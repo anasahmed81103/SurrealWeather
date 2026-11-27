@@ -5,11 +5,12 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import PressableScale from "./PressableScale";
 import { colors, fonts, textShadow } from "./theme";
 import { formatClock, formatDate } from "../utils/time";
+import { temp as toTemp } from "../utils/units";
 
 /* ------------------------------------------------------------------
  * CityHeader — city name (tap to open the city picker), the city's
- * local date + time, and two round buttons on the right: the morning
- * notification bell and sound on/off.
+ * local date + time, and two round buttons on the right: sound on/off
+ * and settings (units, morning forecast, widget).
  * Sits right under the phone's status bar using safe-area insets,
  * transparent so the sky shows through.
  *
@@ -21,7 +22,7 @@ import { formatClock, formatDate } from "../utils/time";
 // Scroll range (px) over which the date line turns into the compact line
 const SWAP = [120, 200];
 
-export default function CityHeader({ cityName, isHome, localTime, onPress, soundOn, onToggleSound, notesOn, onToggleNotes, scrollY, temp, label }) {
+export default function CityHeader({ cityName, isHome, localTime, onPress, soundOn, onToggleSound, onOpenSettings, scrollY, temp, label }) {
     const insets = useSafeAreaInsets();
     const compact = scrollY && temp != null;
     const dateOpacity = compact ? scrollY.interpolate({ inputRange: SWAP, outputRange: [1, 0], extrapolate: "clamp" }) : 1;
@@ -46,14 +47,14 @@ export default function CityHeader({ cityName, isHome, localTime, onPress, sound
                             numberOfLines={1}
                             style={[styles.date, styles.now, { opacity: nowOpacity, transform: [{ translateY: nowShift }] }]}
                         >
-                            <Text style={styles.nowTemp}>{Math.round(temp)}°</Text>  {label}  ·  {formatClock(localTime)}
+                            <Text style={styles.nowTemp}>{toTemp(temp)}°</Text>  {label}  ·  {formatClock(localTime)}
                         </Animated.Text>
                     )}
                 </View>
             </View>
 
-            <RoundButton icon={notesOn ? "bell-ring-outline" : "bell-off-outline"} on={notesOn} onPress={onToggleNotes} />
             <RoundButton icon={soundOn ? "volume-high" : "volume-off"} on={soundOn} onPress={onToggleSound} />
+            <RoundButton icon="cog-outline" on onPress={onOpenSettings} />
         </View>
     );
 }

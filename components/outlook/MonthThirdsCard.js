@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import GlassCard from "../GlassCard";
+import { temp } from "../../utils/units";
 import { SKY } from "./sky";
 import { colors, fonts } from "../theme";
 
@@ -23,7 +24,7 @@ export default function MonthThirdsCard({ outlook }) {
                         <Text style={styles.range}>{RANGES[t.label]}</Text>
                         <MaterialCommunityIcons name={SKY[t.mostly].icon} size={30} color={SKY[t.mostly].color} style={styles.icon} />
                         <Text style={styles.temps}>
-                            {Math.round(t.high)}° <Text style={styles.low}>{Math.round(t.low)}°</Text>
+                            {temp(t.high)}° <Text style={styles.low}>{temp(t.low)}°</Text>
                         </Text>
                         <Text style={styles.rain}>
                             {t.rainChance < 0.01 ? "Dry" : `${Math.round(t.rainChance * 100)}% rain`}

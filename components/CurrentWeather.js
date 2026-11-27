@@ -3,6 +3,7 @@ import { Animated, StyleSheet, Text, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { getWeatherInfo } from "../utils/weatherCodes";
 import { getSummary } from "../utils/summary";
+import { temp } from "../utils/units";
 import { colors, fonts, textShadow } from "./theme";
 
 /* ------------------------------------------------------------------
@@ -16,8 +17,8 @@ import { colors, fonts, textShadow } from "./theme";
 export default function CurrentWeather({ weather, scrollY }) {
     const { current, daily } = weather;
     const { label } = getWeatherInfo(current.weather_code);
-    const high = Math.round(daily.temperature_2m_max[0]);
-    const low = Math.round(daily.temperature_2m_min[0]);
+    const high = temp(daily.temperature_2m_max[0]);
+    const low = temp(daily.temperature_2m_min[0]);
 
     const opacity = scrollY.interpolate({ inputRange: [0, 200], outputRange: [1, 0], extrapolate: "clamp" });
     const translateY = scrollY.interpolate({ inputRange: [-150, 0, 200], outputRange: [-40, 0, 80], extrapolate: "clamp" });
@@ -26,12 +27,12 @@ export default function CurrentWeather({ weather, scrollY }) {
     return (
         <Animated.View style={[styles.hero, { opacity, transform: [{ translateY }, { scale }] }]}>
             <Text style={styles.temp}>
-                {Math.round(current.temperature_2m)}
+                {temp(current.temperature_2m)}
                 <Text style={styles.degree}>°</Text>
             </Text>
             <Text style={styles.label}>{label}</Text>
             <Text style={styles.range}>
-                H {high}°   ·   L {low}°   ·   Feels {Math.round(current.apparent_temperature)}°
+                H {high}°   ·   L {low}°   ·   Feels {temp(current.apparent_temperature)}°
             </Text>
 
             <View style={styles.summary}>

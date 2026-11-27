@@ -1,5 +1,6 @@
 import { render, available } from "../modules/widget-clock";
 import { getWeatherInfo } from "../utils/weatherCodes";
+import { temp as toTemp } from "../utils/units";
 import { artSvg, skySvg, CLOCK_ART_PLACE } from "./widgetSky";
 
 /* ------------------------------------------------------------------
@@ -33,12 +34,12 @@ function clockData({ city, weather }, width, height, transparent) {
     const { current, daily } = weather;
     const { label, kind } = getWeatherInfo(current.weather_code);
     const night = !current.is_day;
-    const high = Math.round(daily.temperature_2m_max[0]);
-    const low = Math.round(daily.temperature_2m_min[0]);
+    const high = toTemp(daily.temperature_2m_max[0]);
+    const low = toTemp(daily.temperature_2m_min[0]);
 
     return {
         city: city ? `H ${high}° L ${low}° · ${city}` : `H ${high}° L ${low}°`,
-        temp: `${Math.round(current.temperature_2m)}°`,
+        temp: `${toTemp(current.temperature_2m)}°`,
         // Same two lines in every weather: condition alone, then high/low + city.
         // High/low come first so a long city name (cut with "…") never hides them.
         label,

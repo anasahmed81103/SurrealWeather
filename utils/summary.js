@@ -1,5 +1,6 @@
 import { getWeatherInfo } from "./weatherCodes";
 import { formatHour, parseCityTime } from "./time";
+import { temp } from "./units";
 
 /* ------------------------------------------------------------------
  * getSummary — one friendly line about the next 12 hours, e.g.
@@ -34,8 +35,8 @@ export function getSummary({ current, hourly }) {
     const now = current.temperature_2m;
     const max = Math.max(...temps);
     const min = Math.min(...temps);
-    if (max >= now + 3) return `Warming up to ${Math.round(max)}° by ${at(temps.indexOf(max))}`;
-    if (min <= now - 3) return `Cooling to ${Math.round(min)}° by ${at(temps.indexOf(min))}`;
+    if (max >= now + 3) return `Warming up to ${temp(max)}° by ${at(temps.indexOf(max))}`;
+    if (min <= now - 3) return `Cooling to ${temp(min)}° by ${at(temps.indexOf(min))}`;
 
     return "Steady weather ahead";
 }

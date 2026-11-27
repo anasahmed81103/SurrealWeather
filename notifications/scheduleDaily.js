@@ -3,6 +3,7 @@ import * as Notifications from "expo-notifications";
 import { getSetting, setSetting } from "../db/citiesDb";
 import { hasHomeWidget } from "../widgets/updateWidget";
 import { buildDailyMessage, buildComebackMessage } from "./dailyMessage";
+import { unitsKey } from "../utils/units";
 import { pendingTips } from "./tips";
 
 /* ------------------------------------------------------------------
@@ -98,7 +99,7 @@ let lastKey = null; // skip rescheduling when nothing changed (same city + same 
 /** Replace all scheduled notes with ones built from this forecast. */
 export async function scheduleDailyNotes(cityName, weather) {
     if (!supported || !weather?.daily?.time?.length) return;
-    const key = cityName + JSON.stringify(weather.daily);
+    const key = cityName + unitsKey() + JSON.stringify(weather.daily); // new units → new texts
     if (key === lastKey) return;
 
     try {

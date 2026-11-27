@@ -1,5 +1,6 @@
 import React from "react";
 import Svg, { Line, Rect, Text as SvgText } from "react-native-svg";
+import { temp } from "../../utils/units";
 import { colors, fonts } from "../theme";
 
 /* ------------------------------------------------------------------
@@ -41,7 +42,7 @@ export default function HistoryBars({ years, todayHigh, normalHigh, todayColor }
                             fill={b.today ? todayColor : "rgba(255,255,255,0.26)"} />
                         <SvgText x={cx} y={y - 4} fontSize="9" textAnchor="middle" fontFamily={fonts.medium}
                             fill={b.today ? colors.text : colors.textSoft}>
-                            {Math.round(b.value)}°
+                            {temp(b.value)}°
                         </SvgText>
                         <SvgText x={cx} y={101} fontSize="8.5" textAnchor="middle" fontFamily={fonts.regular}
                             fill={b.today ? colors.text : colors.textFaint}>

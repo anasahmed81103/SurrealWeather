@@ -4,6 +4,7 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import GlassCard from "../GlassCard";
 import { SKY_TYPES } from "../../utils/climateOutlook";
 import { SKY } from "./sky";
+import { rainText } from "../../utils/units";
 import { colors, fonts } from "../theme";
 
 /* ------------------------------------------------------------------
@@ -39,7 +40,7 @@ export default function SkyMixCard({ outlook }) {
             <Text style={styles.rain}>
                 {rainyDays < 0.5
                     ? "Usually no rainy days at all"
-                    : `About ${Math.round(rainyDays)} rainy ${Math.round(rainyDays) === 1 ? "day" : "days"}, ${Math.round(rainTotal)} mm in total`}
+                    : `About ${Math.round(rainyDays)} rainy ${Math.round(rainyDays) === 1 ? "day" : "days"}, ${rainText(rainTotal)} in total`}
             </Text>
         </GlassCard>
     );

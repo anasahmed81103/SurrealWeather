@@ -104,8 +104,20 @@ each home-city forecast reschedules one 7:30 note per day of the 7-day forecast 
 note the morning after it ends (`notifications/scheduleDaily.js`). No background task, no extra
 network. Text in `notifications/dailyMessage.js`; feature tips (`notifications/tips.js`) ride on the
 2nd and 5th notes, each shown once, widget tips skipped if a widget is placed. Permission is never
-asked cold: `components/DailyNotePrompt.js` offers it once, the header bell toggles it
+asked cold: `components/OfferCard.js` offers it once, the switch in Settings toggles it
 (`hooks/useDailyNotes.js`). Status-bar icon: `scripts/buildNotificationIcon.py`.
+
+First-run offers (`hooks/useFirstRunOffers.js` → `components/OfferCard.js`): ONE card at a time —
+try ambient sound → morning note → add a widget (Android, from the 2nd open, skipped if a widget is
+placed; `widgets/pinWidget.js` uses the library's `requestPinWidget`). Sound is OFF by default.
+Settings sheet (`components/SettingsSheet.js`, ⚙ in the header): units, sound, morning note, widget.
+
+Units (`utils/units.js`): data and logic stay metric (°C, km/h, mm) everywhere — colours, rules,
+climate maths, notification advice. Only shown numbers go through `temp()`, `tempDelta()`,
+`wind()`/`windUnit()`, `rainText()`. "Auto" (default) follows the HOME city's country
+(`countryAt`), else the phone's region: US → °F + mph + inches, UK → °C + mph. Module state, so
+widgets and notifications use it too: call `loadUnits()` before drawing outside the app
+(`widgets/homeWeather.js` does). Never print `Math.round(x)°` directly.
 
 App icons (icon, adaptive foreground, splash, favicon) are generated from `assets/brand/logo2.png`
 by `python scripts/buildAppIcons.py .` — don't edit them by hand. Brand navy `#131C3D` (the logo's

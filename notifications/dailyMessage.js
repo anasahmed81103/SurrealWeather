@@ -1,4 +1,5 @@
 import { getWeatherInfo } from "../utils/weatherCodes";
+import { temp, tempDelta } from "../utils/units";
 
 /* ------------------------------------------------------------------
  * dailyMessage — the text of the morning notification for one day of
@@ -49,13 +50,14 @@ export function buildDailyMessage(cityName, daily, i) {
     const rain = Math.round(daily.precipitation_probability_max?.[i] ?? 0);
     const uv = daily.uv_index_max?.[i] ?? 0;
 
-    let body = `${max}° / ${min}° · ${advice({ kind, rain, uv, max, min })}`;
+    // Advice rules work in °C; only the numbers shown follow the user's units
+    let body = `${temp(daily.temperature_2m_max[i])}° / ${temp(daily.temperature_2m_min[i])}° · ${advice({ kind, rain, uv, max, min })}`;
 
     // A big swing from the day before is worth a mention
     if (i > 0) {
         const diff = max - Math.round(daily.temperature_2m_max[i - 1]);
-        if (diff >= 4) body += ` ${diff}° warmer than yesterday.`;
-        if (diff <= -4) body += ` ${-diff}° cooler than yesterday.`;
+        if (diff >= 4) body += ` ${tempDelta(diff)}° warmer than yesterday.`;
+        if (diff <= -4) body += ` ${tempDelta(-diff)}° cooler than yesterday.`;
     }
 
     return { title: `${EMOJI[kind] || "🌤️"} ${label} in ${cityName}`, body };

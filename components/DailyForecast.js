@@ -5,6 +5,7 @@ import GlassCard from "./GlassCard";
 import WeatherIcon from "./WeatherIcon";
 import { formatDay, parseCityTime } from "../utils/time";
 import { tempColor } from "../utils/tempColor";
+import { temp } from "../utils/units";
 import { colors, fonts } from "./theme";
 
 /* ------------------------------------------------------------------
@@ -55,7 +56,7 @@ export default function DailyForecast({ daily, currentTemp }) {
                             <WeatherIcon code={daily.weather_code[i]} size={26} />
                             {rain >= RAIN_CHANCE_MIN && <Text style={styles.rain}>{rain}%</Text>}
                         </View>
-                        <Text style={styles.low}>{Math.round(low)}°</Text>
+                        <Text style={styles.low}>{temp(low)}°</Text>
                         <TempBar
                             low={low}
                             high={high}
@@ -63,7 +64,7 @@ export default function DailyForecast({ daily, currentTemp }) {
                             weekSpan={weekSpan}
                             now={i === 0 ? currentTemp : null}
                         />
-                        <Text style={styles.high}>{Math.round(high)}°</Text>
+                        <Text style={styles.high}>{temp(high)}°</Text>
                     </View>
                 );
             })}

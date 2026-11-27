@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import GlassCard from "../GlassCard";
 import { describeOutlook } from "../../utils/climateOutlook";
 import { formatShortDate } from "../../utils/time";
+import { temp } from "../../utils/units";
 import { colors, fonts } from "../theme";
 
 /* ------------------------------------------------------------------
@@ -11,7 +12,6 @@ import { colors, fonts } from "../theme";
  *   the range to expect, and the hottest / coldest days on record.
  * ------------------------------------------------------------------ */
 
-const r = Math.round;
 
 function Stat({ value, label }) {
     return (
@@ -30,14 +30,14 @@ export default function OutlookSummaryCard({ outlook, title, month }) {
             <Text style={styles.sentence}>{describeOutlook(outlook)}</Text>
 
             <View style={styles.stats}>
-                <Stat value={`${r(outlook.high)}°`} label="Typical day" />
-                <Stat value={`${r(outlook.low)}°`} label="Typical night" />
-                <Stat value={`${r(range[0])}–${r(range[1])}°`} label="Expect" />
+                <Stat value={`${temp(outlook.high)}°`} label="Typical day" />
+                <Stat value={`${temp(outlook.low)}°`} label="Typical night" />
+                <Stat value={`${temp(range[0])}–${temp(range[1])}°`} label="Expect" />
             </View>
 
             <Text style={styles.record}>
-                Hottest {r(hottest.high)}° on {formatShortDate(hottest.year, month, hottest.day)}
-                {"\n"}Coldest {r(coldest.low)}° on {formatShortDate(coldest.year, month, coldest.day)}
+                Hottest {temp(hottest.high)}° on {formatShortDate(hottest.year, month, hottest.day)}
+                {"\n"}Coldest {temp(coldest.low)}° on {formatShortDate(coldest.year, month, coldest.day)}
             </Text>
         </GlassCard>
     );

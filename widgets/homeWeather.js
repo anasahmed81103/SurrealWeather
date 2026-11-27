@@ -1,5 +1,6 @@
 import { initDb, getAllCities, getWeather, saveWeather } from "../db/citiesDb";
 import { fetchWeather, isValidWeather } from "../services/weatherApi";
+import { loadUnits } from "../utils/units";
 
 /* ------------------------------------------------------------------
  * getHomeWeather — the data the home-screen widget shows.
@@ -25,6 +26,8 @@ export async function getHomeWeather() {
             console.log("[widget] no home city yet");
             return { city: null, weather: null };
         }
+
+        await loadUnits(home.lat, home.lng); // °C/°F for the widget texts (it can run while the app is closed)
 
         const cached = await getWeather(home.name, WIDGET_MAX_AGE_MS);
         if (isValidWeather(cached)) {

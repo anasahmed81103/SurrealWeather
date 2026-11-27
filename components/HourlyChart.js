@@ -6,6 +6,7 @@ import WeatherIcon from "./WeatherIcon";
 import useLoop from "./scene/useLoop";
 import { formatHour, parseCityTime } from "../utils/time";
 import { tempColor } from "../utils/tempColor";
+import { temp as toTemp } from "../utils/units";
 import { colors, fonts } from "./theme";
 
 /* ------------------------------------------------------------------
@@ -95,7 +96,7 @@ export default function HourlyChart({ hourly }) {
                     {/* temperature labels float just above each point */}
                     {pts.map(([x, y], i) => (
                         <Text key={i} style={[styles.temp, { left: x - COL / 2, top: y - 24 }, i === 0 && styles.nowText]}>
-                            {Math.round(temps[i])}°
+                            {toTemp(temps[i])}°
                         </Text>
                     ))}
 

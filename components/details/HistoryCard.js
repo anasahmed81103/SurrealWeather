@@ -5,6 +5,7 @@ import PressableScale from "../PressableScale";
 import GlassCard from "../GlassCard";
 import HistoryBars from "./HistoryBars";
 import { getClimateStats } from "../../utils/climateStats";
+import { rainText, temp, tempDelta } from "../../utils/units";
 import { formatDayMonth, parseCityTime } from "../../utils/time";
 import { colors, fonts } from "../theme";
 
@@ -22,7 +23,6 @@ import { colors, fonts } from "../theme";
  * Renders nothing when there isn't enough history.
  * ------------------------------------------------------------------ */
 
-const r = Math.round;
 
 function headline(stats, day) {
     if (stats.rank === "warmest") return `Warmest ${day} in ${stats.years.length} years`;
@@ -55,7 +55,7 @@ export default function HistoryCard({ history, daily, onExplore }) {
     if (!stats) return null;
 
     const day = formatDayMonth(parseCityTime(todayIso));
-    const diff = r(stats.diff);
+    const diff = tempDelta(stats.diff);
     const diffColor = diff > 0 ? colors.hot : diff < 0 ? colors.accent : colors.text;
     const { lastYear, warmest, coldestNight } = stats;
 
@@ -67,7 +67,7 @@ export default function HistoryCard({ history, daily, onExplore }) {
                 </Text>
                 <View style={styles.headTexts}>
                     <Text style={styles.headline}>{headline(stats, day)}</Text>
-                    <Text style={styles.sub}>Normal high {r(stats.normalHigh)}° · low {r(stats.normalLow)}°</Text>
+                    <Text style={styles.sub}>Normal high {temp(stats.normalHigh)}° · low {temp(stats.normalLow)}°</Text>
                 </View>
             </View>
 
@@ -76,12 +76,12 @@ export default function HistoryCard({ history, daily, onExplore }) {
             <View style={styles.facts}>
                 {lastYear && (
                     <Fact icon="calendar-arrow-left">
-                        Last year {r(lastYear.high)}° / {r(lastYear.low)}°
-                        {lastYear.rain >= 1 ? `, ${r(lastYear.rain)} mm rain` : ", dry"}
+                        Last year {temp(lastYear.high)}° / {temp(lastYear.low)}°
+                        {lastYear.rain >= 1 ? `, ${rainText(lastYear.rain)} rain` : ", dry"}
                     </Fact>
                 )}
                 <Fact icon="thermometer-high">
-                    Record {r(warmest.high)}° in {warmest.year} · coldest night {r(coldestNight.low)}° in {coldestNight.year}
+                    Record {temp(warmest.high)}° in {warmest.year} · coldest night {temp(coldestNight.low)}° in {coldestNight.year}
                 </Fact>
                 <Fact icon="weather-rainy">
                     {stats.rainyYears === 0

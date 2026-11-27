@@ -1,6 +1,7 @@
 import React from "react";
 import { FlexWidget, OverlapWidget, SvgWidget, TextWidget } from "react-native-android-widget";
 import { getWeatherInfo } from "../utils/weatherCodes";
+import { temp } from "../utils/units";
 import { fonts } from "../components/theme";
 import { skySvg } from "./widgetSky";
 
@@ -40,14 +41,14 @@ export function WeatherWidget({ city, weather, width, height }) {
 
     const { current, daily } = weather;
     const { label, kind } = getWeatherInfo(current.weather_code);
-    const high = Math.round(daily.temperature_2m_max[0]);
-    const low = Math.round(daily.temperature_2m_min[0]);
+    const high = temp(daily.temperature_2m_max[0]);
+    const low = temp(daily.temperature_2m_min[0]);
 
     return (
         <Card kind={kind} night={!current.is_day} width={width} height={height}>
             <TextWidget text={city} maxLines={1} truncate="END" style={{ fontSize: 16, fontFamily: fonts.medium, color: WHITE, ...shadow }} />
             <TextWidget
-                text={`${Math.round(current.temperature_2m)}°`}
+                text={`${temp(current.temperature_2m)}°`}
                 style={{ fontSize: 54, fontFamily: fonts.thin, color: WHITE, ...shadow }}
             />
             <TextWidget
