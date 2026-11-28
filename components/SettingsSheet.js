@@ -118,7 +118,11 @@ function ToggleRow({ icon, title, subtitle, value, onChange }) {
 
 const styles = StyleSheet.create({
     backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.5)" },
+    // Full width on phones; a centred panel on tablets / unfolded foldables
     sheet: {
+        width: "100%",
+        maxWidth: 560,
+        alignSelf: "center",
         maxHeight: "88%",
         backgroundColor: "#111a2e",
         borderTopLeftRadius: 28,

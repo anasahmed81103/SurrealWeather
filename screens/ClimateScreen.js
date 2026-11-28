@@ -120,13 +120,14 @@ export default function ClimateScreen({ visible, city, cities, onClose }) {
 
 const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: "#0B1838" },
-    header: { flexDirection: "row", alignItems: "flex-start", paddingHorizontal: 16, paddingTop: 8, marginBottom: 10 },
+    // Capped + centred on tablets, like the main screen's columns
+    header: { flexDirection: "row", alignItems: "flex-start", paddingHorizontal: 16, paddingTop: 8, marginBottom: 10, width: "100%", maxWidth: 640, alignSelf: "center" },
     headerTexts: { flex: 1 },
     title: { fontFamily: fonts.light, fontSize: 28, color: colors.text },
     subtitle: { fontFamily: fonts.regular, fontSize: 13, color: colors.textFaint, marginTop: 2 },
     close: { padding: 4, marginTop: 4 },
     body: { flex: 1 }, // takes the space left under the chips, so it scrolls all the way
-    content: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 },
+    content: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, width: "100%", maxWidth: 640, alignSelf: "center" },
     message: { marginTop: 60, textAlign: "center", fontFamily: fonts.regular, fontSize: 14, color: colors.textSoft },
     note: { marginTop: 4, textAlign: "center", fontFamily: fonts.light, fontSize: 12, lineHeight: 18, color: colors.textFaint },
 });

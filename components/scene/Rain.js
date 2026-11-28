@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Animated, StyleSheet, View, useWindowDimensions } from "react-native";
-import useLoop, { rand } from "./useLoop";
+import useLoop, { count, rand } from "./useLoop";
 
 /* ------------------------------------------------------------------
  * Rain — streaks in two depth layers:
@@ -58,7 +58,7 @@ export default function Rain({ intensity = 2, wind = 10 }) {
     const level = Math.max(1, Math.min(3, intensity));
 
     const layer = (name) =>
-        Array.from({ length: COUNTS[name][level] }, (_, i) => (
+        Array.from({ length: count(COUNTS[name][level], width) }, (_, i) => (
             <Drop key={`${name}${i}`} layer={name} width={width} height={height} slant={slant} />
         ));
 

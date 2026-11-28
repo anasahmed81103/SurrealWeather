@@ -13,13 +13,17 @@ import {
  * useDailyNotes — the "morning forecast" notification on/off switch.
  *
  * Saved setting "dailyNotes": "ask" (not decided yet) | "on" | "off".
- * While "ask", the screen shows a small card offering to turn it on
- * (we never fire the system popup without the user asking for it).
+ * ON BY DEFAULT: while "ask", the system permission popup is shown once,
+ * shortly after the first home forecast appears (so the user sees what it's
+ * for). Granted → "on"; refused → "off", and we never ask by ourselves again
+ * (the switch in Settings can still turn it on).
  * While "on", every new home-city forecast reschedules the week's notes.
  *
  * `units` (from useUnits): changing °C/°F rewrites the scheduled notes.
- * Returns { notesOn, askVisible, enable, dismiss, toggle }.
+ * Returns { notesOn, enable, toggle }.
  * ------------------------------------------------------------------ */
+
+const AUTO_ASK_DELAY_MS = 1500;
 
 export default function useDailyNotes(cityName, weather, isHome, units) {
     const [choice, setChoice] = useState(null); // null while loading the setting
@@ -47,16 +51,29 @@ export default function useDailyNotes(cityName, weather, isHome, units) {
         if (choice === "on" && isHome && weather) scheduleDailyNotes(cityName, weather);
     }, [choice, isHome, weather, cityName, units?.temp]);
 
-    const enable = async () => {
+    // fromUser: the user flipped the switch (vs. the one automatic ask on first launch)
+    const enable = async (fromUser = true) => {
         const result = await requestPermission();
         if (result === "granted") {
             resetScheduleMemo();
             return save("on");
         }
-        // Blocked for good: the only way back is the system settings page
-        if (result === "blocked") Linking.openSettings().catch(() => {});
+        // Blocked for good: the only way back is the system settings page — but only
+        // send them there when they asked for it, never on the automatic first ask
+        if (result === "blocked" && fromUser) Linking.openSettings().catch(() => {});
         save("off");
     };
+
+    // First launch: ask once, a moment after the home forecast is on screen
+    const hasWeather = Boolean(weather);
+    useEffect(() => {
+        if (choice !== "ask" || !isHome || !hasWeather) return;
+        const timer = setTimeout(() => {
+            console.log("[notify] first launch — asking for permission once");
+            enable(false);
+        }, AUTO_ASK_DELAY_MS);
+        return () => clearTimeout(timer);
+    }, [choice, isHome, hasWeather]);
 
     const disable = () => {
         save("off");
@@ -65,9 +82,7 @@ export default function useDailyNotes(cityName, weather, isHome, units) {
 
     return {
         notesOn: choice === "on",
-        askVisible: choice === "ask",
         enable,
-        dismiss: () => save("off"),
-        toggle: () => (choice === "on" ? disable() : enable()),
+        toggle: () => (choice === "on" ? disable() : enable(true)),
     };
 }

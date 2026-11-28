@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Animated, StyleSheet, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import useLoop, { rand } from "./useLoop";
+import useLoop, { count, rand } from "./useLoop";
 
 /* ------------------------------------------------------------------
  * Stars — a faint Milky Way band, twinkling dots, a few bright
@@ -92,7 +92,7 @@ export default function Stars({ shooting = false }) {
                 />
             </View>
 
-            {Array.from({ length: STAR_COUNT }, (_, i) => (
+            {Array.from({ length: count(STAR_COUNT, width) }, (_, i) => (
                 <Star key={i} width={width} height={height} />
             ))}
             {Array.from({ length: BRIGHT_COUNT }, (_, i) => (

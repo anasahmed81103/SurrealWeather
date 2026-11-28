@@ -64,15 +64,20 @@ const BY_COUNTRY = {
     AU: "sydneyOpera",
 };
 
-/** Place → { id, seed } (null while there's no place yet). Pure, offline. */
+/**
+ * Place → { id, seed, filler } (null while there's no place yet). Pure, offline.
+ * filler = the drawing that extends the horizon on wide windows (tablets,
+ * landscape): the country's regional town beside its landmark, or more hills.
+ */
 export function pickLandmark(lat, lng) {
     if (lat == null || lng == null) return null;
     const cc = countryAt(lat, lng);
     const id = !cc ? "hills" : BY_COUNTRY[cc] || regionOf(cc);
+    const filler = !cc ? "hills" : regionOf(cc);
     // Same city → same seed → same town every time; a neighbouring city gets another
     const seed = Math.round((lat + 90) * 20) * 7 + Math.round((lng + 180) * 20);
     console.log("[skyline]", cc ?? "no country", "→", id, seed);
-    return { id, seed };
+    return { id, seed, filler };
 }
 
 // Regional drawings are built once per city and kept (they're small)

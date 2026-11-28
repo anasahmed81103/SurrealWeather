@@ -25,14 +25,6 @@ export const OFFERS = {
         accept: "Try it",
         acceptIcon: "volume-high",
     },
-    notes: {
-        icon: "weather-sunset-up",
-        tint: colors.warm,
-        title: "Your sky, every morning",
-        text: "One gentle note at 7:30 with today's weather — rain, heat or a perfect day out.",
-        accept: "Turn on",
-        acceptIcon: "bell-ring-outline",
-    },
     widget: {
         icon: "widgets-outline",
         tint: "#C4B5FD",

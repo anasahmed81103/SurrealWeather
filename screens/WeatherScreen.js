@@ -33,6 +33,7 @@ import SettingsSheet from "../components/SettingsSheet";
 import ShareSheet from "../components/ShareSheet";
 import StatusMessage from "../components/StatusMessage";
 import FadeIn from "../components/FadeIn";
+import ResponsiveColumns from "../components/ResponsiveColumns";
 import { colors, fonts } from "../components/theme";
 
 /* ------------------------------------------------------------------
@@ -41,11 +42,12 @@ import { colors, fonts } from "../components/theme";
  *   [animated WeatherScene, full screen, drifts up slightly on scroll]
  *   CityHeader          (right under the status bar)
  *   ScrollView          (pull down to refresh)
- *     CurrentWeather → HourlyChart → DailyForecast → (OfferCard: sound / notes / widget, once each)
+ *     CurrentWeather → HourlyChart → DailyForecast → (OfferCard: sound / widget, once each)
  *       → HistoryCard → WeatherDetails
  *     (most-used first: now, next hours, the week; then the 10-year story;
  *      then the detail tiles and the sun/moon arcs)
- *     (cards fade in one after another)
+ *     (cards fade in one after another; on tablets, unfolded foldables and
+ *      in landscape the deeper cards move into a second column — ResponsiveColumns)
  *   CityPicker          (bottom sheet)
  *   SettingsSheet       (units, sound, morning note, widget — ⚙ in the header)
  *   ShareSheet          ("Share your sky" picture, from the hero)
@@ -77,7 +79,8 @@ export default function WeatherScreen() {
     const home = cities.find((c) => c.isDefault);
     const { units, ready: unitsReady, change: changeUnits } = useUnits(home);
 
-    const ready = status === "ready" && weather && unitsReady; // wait for units, so °C never flashes before °F
+    const ready = status === "ready" && weather && unitsReady;
+    const sidePad = 32 + insets.left + insets.right; // total horizontal padding around the cards // wait for units, so °C never flashes before °F
 
     // City-local time drives the clock and the sky (dawn / day / dusk / night)
     const localTime = cityNow(weather?.utc_offset_seconds ?? deviceOffsetSeconds(), nowMs);
@@ -106,11 +109,11 @@ export default function WeatherScreen() {
         ready ? weather : null
     );
 
-    // 7:30 AM forecast notification (home city only), offered once by a card
+    // 7:30 AM forecast notification (home city only): on by default, permission asked once on first launch
     const notes = useDailyNotes(city?.name, weather, isHome, units);
 
-    // One-time offer cards, one at a time: try sound → morning note → add a widget
-    const offers = useFirstRunOffers(notes.askVisible && isHome);
+    // Nudges: one-time cards (try sound → add a widget) + a sound bubble now and then
+    const offers = useFirstRunOffers(soundOn);
 
     // Scroll position drives the hero fade and the sky parallax (all on the native thread)
     const scrollY = useRef(new Animated.Value(0)).current;
@@ -130,7 +133,6 @@ export default function WeatherScreen() {
     const onAddWidget = () => { tap(); pinWidget(); };
     const offerActions = {
         sound: { accept: () => { setSound(true); offers.done("sound"); }, dismiss: () => offers.done("sound") },
-        notes: { accept: () => notes.enable(), dismiss: () => notes.dismiss() },
         widget: { accept: () => { pinWidget(); offers.done("widget"); }, dismiss: () => offers.done("widget") },
     };
 
@@ -156,6 +158,17 @@ export default function WeatherScreen() {
                 soundOn={soundOn}
                 onToggleSound={onToggleSound}
                 onOpenSettings={openSettings}
+                onShare={ready ? openShare : null}
+                nudge={
+                    ready && offers.soundNudge
+                        ? {
+                            ambienceKey: getAmbience(sceneCode, scenePhase)?.key,
+                            onPlay: () => { tap(); setSound(true); offers.hideNudge(false); },
+                            onNever: () => { tap(); offers.hideNudge(true); },
+                            onTimeout: () => offers.hideNudge(false),
+                        }
+                        : null
+                }
                 scrollY={ready ? scrollY : null}
                 temp={weather?.current.temperature_2m}
                 label={weather ? getWeatherInfo(weather.current.weather_code).label : ""}
@@ -164,38 +177,53 @@ export default function WeatherScreen() {
             {ready ? (
                 <Animated.ScrollView
                     key={city?.name} // remount per city → fresh entrance animation, scrolled to top
-                    contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+                    contentContainerStyle={[
+                        styles.content,
+                        // landscape: the camera cutout / nav bar can sit on the left or right
+                        { paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right, paddingBottom: insets.bottom + 24 },
+                    ]}
                     showsVerticalScrollIndicator={false}
                     onScroll={onScroll}
                     scrollEventThrottle={16}
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
                 >
-                    <FadeIn delay={0}>
-                        <CurrentWeather weather={weather} scrollY={scrollY} onShare={openShare} />
-                    </FadeIn>
-                    <FadeIn delay={STAGGER_MS * 1}>
-                        <HourlyChart hourly={weather.hourly} />
-                    </FadeIn>
-                    <FadeIn delay={STAGGER_MS * 2}>
-                        <DailyForecast daily={weather.daily} currentTemp={weather.current.temperature_2m} />
-                    </FadeIn>
-                    {offers.offer && (
-                        <FadeIn key={offers.offer} delay={STAGGER_MS * 3}>
-                            <OfferCard
-                                offer={offers.offer}
-                                onAccept={() => { tap(); offerActions[offers.offer].accept(); }}
-                                onDismiss={() => { tap(); offerActions[offers.offer].dismiss(); }}
-                            />
-                        </FadeIn>
-                    )}
-                    {historyStatus !== "none" && (
-                        <FadeIn delay={STAGGER_MS * 3}>
-                            <HistoryCard history={history} daily={weather.daily} onExplore={openOutlook} />
-                        </FadeIn>
-                    )}
-                    <FadeIn delay={STAGGER_MS * 4}>
-                        <WeatherDetails weather={weather} localTime={localTime} southern={southern} />
-                    </FadeIn>
+                    <ResponsiveColumns
+                        sidePadding={sidePad}
+                        main={
+                            <>
+                                <FadeIn delay={0}>
+                                    <CurrentWeather weather={weather} scrollY={scrollY} onShare={openShare} />
+                                </FadeIn>
+                                <FadeIn delay={STAGGER_MS * 1}>
+                                    <HourlyChart hourly={weather.hourly} />
+                                </FadeIn>
+                                <FadeIn delay={STAGGER_MS * 2}>
+                                    <DailyForecast daily={weather.daily} currentTemp={weather.current.temperature_2m} />
+                                </FadeIn>
+                                {offers.offer && (
+                                    <FadeIn key={offers.offer} delay={STAGGER_MS * 3}>
+                                        <OfferCard
+                                            offer={offers.offer}
+                                            onAccept={() => { tap(); offerActions[offers.offer].accept(); }}
+                                            onDismiss={() => { tap(); offerActions[offers.offer].dismiss(); }}
+                                        />
+                                    </FadeIn>
+                                )}
+                            </>
+                        }
+                        side={
+                            <>
+                                {historyStatus !== "none" && (
+                                    <FadeIn delay={STAGGER_MS * 3}>
+                                        <HistoryCard history={history} daily={weather.daily} onExplore={openOutlook} />
+                                    </FadeIn>
+                                )}
+                                <FadeIn delay={STAGGER_MS * 4}>
+                                    <WeatherDetails weather={weather} localTime={localTime} southern={southern} />
+                                </FadeIn>
+                            </>
+                        }
+                    />
 
                     {/* Attribution required by the free licences (CC BY 4.0) */}
                     <Text style={styles.credit}>Weather data by Open-Meteo.com · City data by GeoNames</Text>
@@ -253,7 +281,7 @@ const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: "#0B1838" },
     // Taller than the screen so the parallax drift never shows an edge
     sky: { position: "absolute", top: 0, left: 0, right: 0, bottom: -PARALLAX },
-    content: { paddingHorizontal: 16 },
+    content: {},
     credit: {
         marginTop: 8,
         textAlign: "center",

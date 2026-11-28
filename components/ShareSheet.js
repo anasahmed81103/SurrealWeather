@@ -95,7 +95,7 @@ export default function ShareSheet({ visible, onClose, scene }) {
 
 const styles = StyleSheet.create({
     backdrop: { flex: 1, paddingHorizontal: 24, backgroundColor: "rgba(4,8,20,0.92)" },
-    titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+    titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: "100%", maxWidth: 480, alignSelf: "center" },
     title: { fontFamily: fonts.semibold, fontSize: 22, color: colors.text },
     close: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.1)" },
     preview: { flex: 1, alignItems: "center", justifyContent: "center" },
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: "rgba(255,255,255,0.14)",
     },
-    controls: { gap: 12 },
+    controls: { gap: 12, width: "100%", maxWidth: 480, alignSelf: "center" },
     shareButton: {
         flexDirection: "row",
         alignItems: "center",

@@ -103,13 +103,16 @@ Morning notification (`expo-notifications`, local only, no push): while the sett
 each home-city forecast reschedules one 7:30 note per day of the 7-day forecast plus a "come back"
 note the morning after it ends (`notifications/scheduleDaily.js`). No background task, no extra
 network. Text in `notifications/dailyMessage.js`; feature tips (`notifications/tips.js`) ride on the
-2nd and 5th notes, each shown once, widget tips skipped if a widget is placed. Permission is never
-asked cold: `components/OfferCard.js` offers it once, the switch in Settings toggles it
+2nd and 5th notes, each shown once, widget tips skipped if a widget is placed. ON by default: the
+permission popup shows once, ~1.5 s after the first home forecast is on screen; refused → "off" and we
+never ask by ourselves again (the Settings switch can; only a user tap may open system settings)
 (`hooks/useDailyNotes.js`). Status-bar icon: `scripts/buildNotificationIcon.py`.
 
-First-run offers (`hooks/useFirstRunOffers.js` → `components/OfferCard.js`): ONE card at a time —
-try ambient sound → morning note → add a widget (Android, from the 2nd open, skipped if a widget is
-placed; `widgets/pinWidget.js` uses the library's `requestPinWidget`). Sound is OFF by default.
+Nudges (`hooks/useFirstRunOffers.js`): ONE card at a time in the list (`components/OfferCard.js`) —
+try ambient sound → add a widget (Android, from the 2nd open, skipped if a widget is placed;
+`widgets/pinWidget.js` uses the library's `requestPinWidget`). Sound is OFF by default; once the card
+was answered, a small bubble under 🔊 (`components/SoundNudge.js`) invites again every 4th open while
+sound is off — "No thanks" stops it for good. Header buttons: share (tinted) · sound · settings.
 Settings sheet (`components/SettingsSheet.js`, ⚙ in the header): units, sound, morning note, widget.
 
 Units (`utils/units.js`): data and logic stay metric (°C, km/h, mm) everywhere — colours, rules,
@@ -123,13 +126,21 @@ App icons (icon, adaptive foreground, splash, favicon) are generated from `asset
 by `python scripts/buildAppIcons.py .` — don't edit them by hand. Brand navy `#131C3D` (the logo's
 background) is used for the adaptive-icon background, splash and notification colour in app.json.
 
-Share your sky (hero pill → `components/ShareSheet.js`): a still picture of the scene drawn in SVG
+Share your sky (header share button + hero pill → `components/ShareSheet.js`): a still picture of the scene drawn in SVG
 (`components/share/`: `CardSky` sky + weather, `CardSkyline` the city's real skyline, `MiniLogo` vector
 app logo, `ShareCard` layout). Story 1080×1920 / Post 1080×1350. `utils/shareImage.js`: Svg
 `toDataURL` → PNG in the cache folder → `expo-sharing` (the phone's share sheet lists WhatsApp,
 Instagram/Facebook Stories etc.). No screenshot library. Story text/logo stay inside the
 Instagram/Facebook overlay insets (`SAFE` in ShareCard). `expo-sharing`'s config plugin is left OUT
 of app.json on purpose: it only adds "receive shares" intent filters we don't want.
+
+Screen sizes (tablets, foldables, landscape — app.json `orientation: "default"`): everything reads the
+live window via `useWindowDimensions` (never `Dimensions.get` once), so rotating / unfolding just works.
+Cards: `hooks/useLayout.js` + `components/ResponsiveColumns.js` — one capped, centred column on
+phones; two columns (now | history + details) from 720 dp. Sheets are capped (~560 dp) and centred.
+Content pads by the left/right safe-area insets (camera cutout in landscape). Skyline on wide windows:
+the landmark keeps phone size in the middle and the country's regional town (`filler` from
+`pickLandmark`) extends the horizon. Rain / snow / stars scale with width via `count()` in useLoop.js (≤ 2×).
 
 City search: offline list first (`utils/citySearch.js`, typo-tolerant), Open-Meteo online search
 only as a debounced backup for small towns.

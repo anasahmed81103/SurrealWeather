@@ -146,7 +146,11 @@ export default function CityPicker({ visible, cities, currentCity, onClose, onSe
 
 const styles = StyleSheet.create({
     backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.5)" },
+    // Full width on phones; a centred panel on tablets / unfolded foldables
     sheet: {
+        width: "100%",
+        maxWidth: 560,
+        alignSelf: "center",
         backgroundColor: "#111a2e",
         borderTopLeftRadius: 28,
         borderTopRightRadius: 28,

@@ -15,6 +15,7 @@ import { Animated, PanResponder, useWindowDimensions } from "react-native";
 
 const HALF = 0.55; // of screen height
 const FULL = 0.92;
+const SHORT_WINDOW = 500; // dp
 const FLICK = 150; // how much a fast flick adds to the drag distance
 
 export default function useDraggableSheet({ visible, onClose }) {
@@ -24,7 +25,8 @@ export default function useDraggableSheet({ visible, onClose }) {
 
     // Refs so the PanResponder (created once) always sees fresh values
     const snaps = useRef({});
-    snaps.current = { half: height * HALF, full: height * FULL };
+    // Short windows (phone in landscape): half height is too cramped, open full instead
+    snaps.current = { half: height * (height < SHORT_WINDOW ? FULL : HALF), full: height * FULL };
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
 

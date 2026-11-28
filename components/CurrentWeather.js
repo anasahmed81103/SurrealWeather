@@ -44,7 +44,7 @@ export default function CurrentWeather({ weather, scrollY, onShare }) {
 
             {onShare && (
                 <PressableScale onPress={onShare} style={styles.share} scaleTo={0.94}>
-                    <MaterialCommunityIcons name="share-variant-outline" size={15} color={colors.text} />
+                    <MaterialCommunityIcons name="share-variant" size={16} color={colors.text} />
                     <Text style={styles.shareText}>Share your sky</Text>
                 </PressableScale>
             )}
@@ -78,14 +78,17 @@ const styles = StyleSheet.create({
         borderColor: colors.glassBorder,
     },
     summaryText: { marginLeft: 6, fontFamily: fonts.regular, fontSize: 14, color: colors.text },
+    // Sky-blue tint (like the header's share button) so it reads as a button, not a label
     share: {
         flexDirection: "row",
         alignItems: "center",
-        marginTop: 10,
-        paddingHorizontal: 14,
-        paddingVertical: 7,
-        borderRadius: 18,
-        backgroundColor: "rgba(255,255,255,0.14)",
+        marginTop: 12,
+        paddingHorizontal: 18,
+        paddingVertical: 9,
+        borderRadius: 20,
+        backgroundColor: "rgba(125,211,252,0.28)",
+        borderWidth: 1,
+        borderColor: "rgba(125,211,252,0.6)",
     },
-    shareText: { marginLeft: 6, fontFamily: fonts.medium, fontSize: 13, color: colors.text },
+    shareText: { marginLeft: 7, fontFamily: fonts.medium, fontSize: 14, color: colors.text },
 });

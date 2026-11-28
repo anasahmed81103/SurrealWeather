@@ -41,3 +41,11 @@ export default function useLoop(duration, offset = 0) {
 
 /** Random number in [min, max) — used to give every particle its own look */
 export const rand = (min, max) => min + Math.random() * (max - min);
+
+/**
+ * Particle counts are tuned for a ~420 dp wide phone. On wider windows
+ * (tablets, unfolded foldables, landscape) scale them up so the rain / snow /
+ * stars look as dense — capped at 2× to stay light.
+ *   count(60, width) → 60 on a phone, up to 120 on a tablet
+ */
+export const count = (n, width) => Math.round(n * Math.min(2, Math.max(1, width / 420)));

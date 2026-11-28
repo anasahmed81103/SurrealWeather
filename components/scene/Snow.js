@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Animated, StyleSheet, View, useWindowDimensions } from "react-native";
-import useLoop, { rand } from "./useLoop";
+import useLoop, { count, rand } from "./useLoop";
 
 /* ------------------------------------------------------------------
  * Snow — flakes in two depth layers, drifting down and swaying:
@@ -53,7 +53,7 @@ export default function Snow({ intensity = 2 }) {
     const level = Math.max(1, Math.min(3, intensity));
 
     const layer = (name) =>
-        Array.from({ length: COUNTS[name][level] }, (_, i) => (
+        Array.from({ length: count(COUNTS[name][level], width) }, (_, i) => (
             <Flake key={`${name}${i}`} layer={name} width={width} height={height} />
         ));
 
