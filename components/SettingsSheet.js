@@ -11,6 +11,7 @@ import { colors, fonts } from "./theme";
  *   Units:   temperature (Auto / °C / °F), wind (Auto / km/h / mph / m/s)
  *   Sounds:  ambient sound on/off, 7:30 morning forecast on/off
  *   Widget:  "Add to home screen" (Android)
+ *   Privacy: anonymous usage stats on/off (hidden where Firebase isn't available: statsOn = null)
  * Pure UI — the values and actions come from the screen.
  * "Auto" shows what it means right now ("Auto · °F"), from the home city.
  * ------------------------------------------------------------------ */
@@ -18,7 +19,7 @@ import { colors, fonts } from "./theme";
 const TEMP_LABEL = { c: "°C", f: "°F" };
 const WIND_LABEL = { kmh: "km/h", mph: "mph", ms: "m/s" };
 
-export default function SettingsSheet({ visible, onClose, units, onUnits, soundOn, onToggleSound, notesOn, onToggleNotes, onAddWidget }) {
+export default function SettingsSheet({ visible, onClose, units, onUnits, soundOn, onToggleSound, notesOn, onToggleNotes, onAddWidget, statsOn, onToggleStats }) {
     const insets = useSafeAreaInsets();
 
     return (
@@ -87,6 +88,19 @@ export default function SettingsSheet({ visible, onClose, units, onUnits, soundO
                                     </View>
                                     <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textFaint} />
                                 </PressableScale>
+                            </>
+                        )}
+
+                        {statsOn !== null && statsOn !== undefined && (
+                            <>
+                                <Section title="Privacy" />
+                                <ToggleRow
+                                    icon="chart-line"
+                                    title="Usage stats"
+                                    subtitle="Anonymous usage and crash reports help improve the app. No location or city names."
+                                    value={statsOn}
+                                    onChange={onToggleStats}
+                                />
                             </>
                         )}
                     </ScrollView>

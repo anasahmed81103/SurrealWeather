@@ -12,6 +12,9 @@ import useClimateHistory from "../hooks/useClimateHistory";
 import useDailyNotes from "../hooks/useDailyNotes";
 import useUnits from "../hooks/useUnits";
 import useFirstRunOffers from "../hooks/useFirstRunOffers";
+import useUsageTracking from "../hooks/useUsageTracking";
+import useAnalyticsSetting from "../hooks/useAnalyticsSetting";
+import { track } from "../utils/analytics";
 import { canPinWidget, pinWidget } from "../widgets/pinWidget";
 import { cityNow, deviceOffsetSeconds, getDayPhase, parseCityTime } from "../utils/time";
 import { getAmbience, getMusic } from "../utils/ambience";
@@ -115,6 +118,20 @@ export default function WeatherScreen() {
     // Nudges: one-time cards (try sound → add a widget) + a sound bubble now and then
     const offers = useFirstRunOffers(soundOn);
 
+    // Usage stats (Google Analytics via Firebase): screens + weather shown here, taps in the handlers below
+    const stats = useAnalyticsSetting();
+    useUsageTracking({
+        open: { picker: pickerOpen, settings: settingsOpen, share: shareOpen, outlook: outlookOpen },
+        cityName: city?.name,
+        isHome,
+        weatherTime: ready ? weather.current.time : null,
+        sky: getWeatherInfo(sceneCode).kind,
+        phase: scenePhase,
+        soundOn,
+        tempUnit: unitsReady ? units.temp : null,
+        notesOn: notes.notesOn,
+    });
+
     // Scroll position drives the hero fade and the sky parallax (all on the native thread)
     const scrollY = useRef(new Animated.Value(0)).current;
     const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true });
@@ -123,17 +140,26 @@ export default function WeatherScreen() {
 
     // Small haptic "ticks" make actions feel physical
     const tap = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    const onRefresh = () => { tap(); refresh(); };
-    const onToggleSound = () => { tap(); toggleSound(); };
+    const onRefresh = () => { tap(); refresh(); track("refresh"); };
+    const onToggleSound = (from) => { tap(); toggleSound(); track("sound_toggle", { value: soundOn ? "off" : "on", from }); };
     const openPicker = () => { tap(); setPickerOpen(true); };
-    const openOutlook = () => { tap(); setOutlookOpen(true); };
-    const onToggleNotes = () => { tap(); notes.toggle(); };
+    const openOutlook = () => { tap(); setOutlookOpen(true); track("outlook_open"); };
+    const onToggleNotes = () => { tap(); notes.toggle(); track("morning_note_toggle", { value: notes.notesOn ? "off" : "on" }); };
     const openSettings = () => { tap(); setSettingsOpen(true); };
-    const openShare = () => { tap(); setShareOpen(true); };
-    const onAddWidget = () => { tap(); pinWidget(); };
+    const openShare = (from) => { tap(); setShareOpen(true); track("share_open", { from }); };
+    const onAddWidget = () => { tap(); pinWidget(); track("widget_pin_request", { from: "settings" }); };
+    const onUnits = (kind, value) => { changeUnits(kind, value); track("units_change", { kind, value }); };
+    // City picker actions (no city names are sent)
+    const onSelectCity = (name) => { track("city_switch"); return selectCity(name); };
+    const onAddPlace = (place) => { track("city_add"); return addPlace(place); };
+    const onRemoveCity = (name) => { track("city_remove"); return removeCity(name); };
+    const onMakeHome = (name) => { track("city_make_home"); return makeHome(name); };
     const offerActions = {
         sound: { accept: () => { setSound(true); offers.done("sound"); }, dismiss: () => offers.done("sound") },
-        widget: { accept: () => { pinWidget(); offers.done("widget"); }, dismiss: () => offers.done("widget") },
+        widget: {
+            accept: () => { pinWidget(); offers.done("widget"); track("widget_pin_request", { from: "offer" }); },
+            dismiss: () => offers.done("widget"),
+        },
     };
 
     return (
@@ -156,15 +182,15 @@ export default function WeatherScreen() {
                 localTime={localTime}
                 onPress={openPicker}
                 soundOn={soundOn}
-                onToggleSound={onToggleSound}
+                onToggleSound={() => onToggleSound("header")}
                 onOpenSettings={openSettings}
-                onShare={ready ? openShare : null}
+                onShare={ready ? () => openShare("header") : null}
                 nudge={
                     ready && offers.soundNudge
                         ? {
                             ambienceKey: getAmbience(sceneCode, scenePhase)?.key,
-                            onPlay: () => { tap(); setSound(true); offers.hideNudge(false); },
-                            onNever: () => { tap(); offers.hideNudge(true); },
+                            onPlay: () => { tap(); setSound(true); offers.hideNudge(false); track("sound_toggle", { value: "on", from: "nudge" }); },
+                            onNever: () => { tap(); offers.hideNudge(true); track("sound_nudge_never"); },
                             onTimeout: () => offers.hideNudge(false),
                         }
                         : null
@@ -192,7 +218,7 @@ export default function WeatherScreen() {
                         main={
                             <>
                                 <FadeIn delay={0}>
-                                    <CurrentWeather weather={weather} scrollY={scrollY} onShare={openShare} />
+                                    <CurrentWeather weather={weather} scrollY={scrollY} onShare={() => openShare("hero")} />
                                 </FadeIn>
                                 <FadeIn delay={STAGGER_MS * 1}>
                                     <HourlyChart hourly={weather.hourly} />
@@ -204,8 +230,8 @@ export default function WeatherScreen() {
                                     <FadeIn key={offers.offer} delay={STAGGER_MS * 3}>
                                         <OfferCard
                                             offer={offers.offer}
-                                            onAccept={() => { tap(); offerActions[offers.offer].accept(); }}
-                                            onDismiss={() => { tap(); offerActions[offers.offer].dismiss(); }}
+                                            onAccept={() => { tap(); offerActions[offers.offer].accept(); track("offer_accept", { offer: offers.offer }); }}
+                                            onDismiss={() => { tap(); offerActions[offers.offer].dismiss(); track("offer_dismiss", { offer: offers.offer }); }}
                                         />
                                     </FadeIn>
                                 )}
@@ -237,22 +263,24 @@ export default function WeatherScreen() {
                 cities={cities}
                 currentCity={city?.name}
                 onClose={() => setPickerOpen(false)}
-                onSelect={selectCity}
-                onAddPlace={addPlace}
-                onRemove={removeCity}
-                onMakeHome={makeHome}
+                onSelect={onSelectCity}
+                onAddPlace={onAddPlace}
+                onRemove={onRemoveCity}
+                onMakeHome={onMakeHome}
             />
 
             <SettingsSheet
                 visible={settingsOpen}
                 onClose={() => setSettingsOpen(false)}
                 units={units}
-                onUnits={changeUnits}
+                onUnits={onUnits}
                 soundOn={soundOn}
-                onToggleSound={onToggleSound}
+                onToggleSound={() => onToggleSound("settings")}
                 notesOn={notes.notesOn}
                 onToggleNotes={onToggleNotes}
                 onAddWidget={canPinWidget ? onAddWidget : null}
+                statsOn={stats.available ? stats.statsOn : null}
+                onToggleStats={stats.toggleStats}
             />
 
             {/* The share picture is a still of the same scene: same sky, skyline and moon */}

@@ -1,5 +1,6 @@
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
+import { reportError } from "./analytics";
 
 /* ------------------------------------------------------------------
  * shareImage — turns the ShareCard (an Svg ref) into a PNG and opens
@@ -40,6 +41,7 @@ export async function shareCardImage(svg, width, height) {
         return true;
     } catch (err) {
         console.warn("[share] failed:", err.message);
+        reportError(err, "[share] picture failed"); // non-fatal, shows in Crashlytics
         return false;
     }
 }

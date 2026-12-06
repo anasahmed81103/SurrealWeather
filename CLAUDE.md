@@ -142,6 +142,17 @@ Content pads by the left/right safe-area insets (camera cutout in landscape). Sk
 the landmark keeps phone size in the middle and the country's regional town (`filler` from
 `pickLandmark`) extends the horizon. Rain / snow / stars scale with width via `count()` in useLoop.js (≤ 2×).
 
+Analytics (Google Analytics for Firebase + Crashlytics, Android only): the app ONLY calls
+`utils/analytics.js` (`track`, `trackScreen`, `setUserProperty`, `reportError`, `trackWidgetDaily`); the
+event list lives in its header comment — add new events there. `services/firebase.android.js` is the only
+file that imports Firebase; `services/firebase.js` is the no-op Metro picks on web/iOS (keeps Firebase out
+of the web bundle; Expo Go turns itself off). Screens/sheets → `hooks/useUsageTracking.js`; widget
+add/remove/resize + one `widget_active` a day in `widgets/widgetTaskHandler.js`. "Usage stats" switch in
+Settings (`hooks/useAnalyticsSetting.js`), ON by default, setting "analytics"; off = no events at all, also
+at startup. NEVER send coordinates, city names or typed text — the privacy page promises it. Ad ID / SSAID
+collection is off (`firebase.json`) and `AD_ID` is a blocked permission: keep it that way.
+`google-services.json` (from the GA4 Android data stream) is a public client config, not a secret.
+
 City search: offline list first (`utils/citySearch.js`, typo-tolerant), Open-Meteo online search
 only as a debounced backup for small towns.
 

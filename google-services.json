@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "271458997393",
+    "project_id": "surreal-weather",
+    "storage_bucket": "surreal-weather.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:271458997393:android:5fb5b154de7c50f3869b30",
+        "android_client_info": {
+          "package_name": "com.anas.surrealweather"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAGv9u01_mlyG1DoVmLyLe1lvGkzIY6jY4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

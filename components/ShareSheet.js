@@ -8,6 +8,7 @@ import Segmented from "./settings/Segmented";
 import PressableScale from "./PressableScale";
 import FadeIn from "./FadeIn";
 import { shareCardImage } from "../utils/shareImage";
+import { track } from "../utils/analytics";
 import { colors, fonts } from "./theme";
 
 /* ------------------------------------------------------------------
@@ -45,6 +46,7 @@ export default function ShareSheet({ visible, onClose, scene }) {
         const ok = await shareCardImage(card.current, W, FORMATS[format]);
         setBusy(false);
         if (!ok) setFailed(true);
+        track("share_image", { format, ok: ok ? "yes" : "no" });
     };
 
     return (
