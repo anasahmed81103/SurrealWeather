@@ -25,14 +25,14 @@ in the spirit of the classic HTC Sense era weather apps.
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/media/live-snow.gif" alt="Live snow falling over Moscow and St. Basil's" width="250" /></td>
-    <td align="center" width="33%"><img src="docs/media/cities.gif" alt="Switching cities: Sydney, Rio, Moscow, Islamabad" width="250" /></td>
-    <td align="center" width="33%"><img src="docs/media/scroll.gif" alt="Scrolling through forecast, history and details" width="250" /></td>
+    <td align="center" width="33%"><img src="docs/media/live-storm.gif" alt="A live thunderstorm with rain and lightning over São Paulo" width="250" /></td>
+    <td align="center" width="33%"><img src="docs/media/cities.gif" alt="Switching cities: Tokyo at sunrise, Hamburg in fog, Islamabad at night, sunny Mexico City" width="250" /></td>
+    <td align="center" width="33%"><img src="docs/media/scroll.gif" alt="Scrolling through a sunny Sydney forecast, history and details" width="250" /></td>
   </tr>
   <tr>
-    <td align="center"><b>A living sky</b><br/><sub>Real weather, drawn live: snow over Moscow</sub></td>
-    <td align="center"><b>Every city, its own skyline</b><br/><sub>Sydney ☀️ → Rio 🌧️ → Moscow ❄️ → Islamabad 🌙</sub></td>
-    <td align="center"><b>Everything at a glance</b><br/><sub>Hourly, 7-day, 10 years of history, details</sub></td>
+    <td align="center"><b>A living sky</b><br/><sub>A real thunderstorm over São Paulo ⛈️</sub></td>
+    <td align="center"><b>Every city, its own sky</b><br/><sub>Tokyo 🌅 → Hamburg 🌫️ → Islamabad 🌙 → Mexico City ☀️</sub></td>
+    <td align="center"><b>Everything at a glance</b><br/><sub>A sunny Sydney morning: forecast, history, details</sub></td>
   </tr>
 </table>
 
