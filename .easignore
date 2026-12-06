@@ -58,3 +58,6 @@ modules/*/android/.cxx/
 # not part of the app
 privacy-page/
 store/
+
+# README images and GIFs (GitHub only)
+docs/

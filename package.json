@@ -1,6 +1,6 @@
 {
   "name": "surreal-weather",
-  "license": "0BSD",
+  "license": "UNLICENSED",
   "version": "1.2.0",
   "main": "index.js",
   "scripts": {
