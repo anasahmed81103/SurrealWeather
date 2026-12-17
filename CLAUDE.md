@@ -108,6 +108,15 @@ permission popup shows once, ~1.5 s after the first home forecast is on screen; 
 never ask by ourselves again (the Settings switch can; only a user tap may open system settings)
 (`hooks/useDailyNotes.js`). Status-bar icon: `scripts/buildNotificationIcon.py`.
 
+Rain & storm alerts (local notifications, no server): `utils/weatherAlerts.js` finds the next wet spell in the
+hourly forecast we already have (code drizzle/rain/snow/storm AND chance ≥ 40 %; kind = worst inside; hour
+precision) → `notifications/scheduleAlerts.js` schedules a note 45 min before each of the next two spells
+within 12 h (channel "alerts", HIGH; ids "alert-…"; "alertsSent" stops repeats). Rescheduled on each home
+forecast (`hooks/useWeatherAlerts.js`) and on the widget's 30-min background refresh (`widgetTaskHandler`).
+Setting "weatherAlerts" ON by default, shares the morning note's permission. scheduleDaily cancels only
+non-"alert-" notes — never `cancelAllScheduledNotificationsAsync` again. On screen: `WeatherAlertCard` under
+the hero when a spell starts within 6 h or is on now (any city).
+
 Nudges (`hooks/useFirstRunOffers.js`): ONE card at a time in the list (`components/OfferCard.js`) —
 try ambient sound → add a widget (Android, from the 2nd open, skipped if a widget is placed;
 `widgets/pinWidget.js` uses the library's `requestPinWidget`). Sound is OFF by default; once the card
@@ -153,6 +162,32 @@ at startup. NEVER send coordinates, city names or typed text — the privacy pag
 collection is off (`firebase.json`) and `AD_ID` is a blocked permission: keep it that way.
 `google-services.json` (from the GA4 Android data stream) is a public client config, not a secret.
 
+Feedback Hub (ShahKings, feed.shahkings.com/api/v1; guide saved OUTSIDE the repo at
+`../feedback-hub-integration.md`): `services/feedbackHubApi.js` = plain calls (register, sync, answers,
+conversations, promotions); `services/feedbackHub.js` = state: token + userGuid in `expo-secure-store`
+(token is returned ONCE — saved immediately; 401 → register again once), everything else in the SQLite
+setting "hub" (cursor, questions, answered/dismissed ids, local inbox of sent messages + team replies).
+`hooks/useFeedbackHub.js` syncs ~2.5 s after start and on resume (≥ 5 min apart), no polling.
+Question types (hub has six): `utils/hubQuestions.js` normalises answerType in any spelling → text, longtext,
+single, multi, rating, yesno; unknown types (or choices without options) are skipped. Answers sent as
+string / string / option value / array of values / number / boolean.
+UI: `components/hub/` — QuestionCard (main page, own slot right after the OfferCard so offers never hide
+it; "Not now" hides the card, the question stays in Settings), MoreAppsCard (bottom of the main page, app
+tiles; hidden until loaded), FeedbackSheet (questions, "Write to us", inbox), MoreAppsSheet (Settings).
+Promotions via `hooks/useMoreApps.js`: the sheet fetches on each open, the main page once per start (4 s
+after). Registration is single-flight (`registerOnce`) — startup sync + apps list never register twice.
+Shared sheet look: `components/SheetFrame.js`.
+Settings → "ShahKings" section; ⚙ gets a dot when the team replied. Android/iOS only (`hubAvailable`).
+clientRequestId stays the same across retries of one submission (safe retries, no duplicates).
+
+App updates (Android): `hooks/useAppUpdate.js` asks Google Play (In-App Updates, `expo-in-app-updates`)
+once, 5 s after start; if Play has a newer version, an OfferCard "update" shows under the hero, wrapped in
+`components/AttentionCard.js` (hop + light sweep + glowing border + pulsing badge, one useLoop, native
+driver; still when the phone's reduce-motion setting is on). "Update" →
+Play's own flow (priority from the Play Console: 0–3 flexible, 4–5 full-screen; the library restarts the app
+once downloaded). "Not now" → hidden until a newer versionCode (setting "updateSkipped"). Only works for
+installs from Play — dev / sideloaded / emulator builds just log "[update] check skipped".
+
 City search: offline list first (`utils/citySearch.js`, typo-tolerant), Open-Meteo online search
 only as a debounced backup for small towns.
 
@@ -175,6 +210,9 @@ Three widgets, all registered in app.json (so the library handles add / resize /
   `modules/widget-clock` (Kotlin, autolinked) draws it. The task handler must NOT call
   `renderWidget` for them. Sky art for the clock uses `CLOCK_ART_PLACE` (smaller, higher).
 - `android/` is generated (git-ignored): native code lives only in `modules/`.
+- Internet back → instant refresh: when the widget task can't fetch (`widgets/homeWeather.js`), it calls
+  `refreshWhenOnline()` → `NetworkRefreshJob.kt` (JobScheduler, network required, ≥ 2 min later, same id so it
+  never piles up) sends APPWIDGET_UPDATE to all our widgets once the network returns.
 - Widget picker previews (`assets/widget-preview-*.png`) are rendered from `widgets/widgetSky.js`.
 
 - Use `react-native-safe-area-context` (not React Native's deprecated `SafeAreaView`).

@@ -70,11 +70,19 @@ export async function hasPermission() {
     }
 }
 
+// Everything scheduled except the rain / storm alerts (scheduleAlerts.js, ids "alert-…").
+// Older versions scheduled morning notes without ids — those are caught here too.
+async function cancelMorningNotes() {
+    const all = await Notifications.getAllScheduledNotificationsAsync();
+    const mine = all.filter((n) => !n.identifier?.startsWith("alert-"));
+    await Promise.all(mine.map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
+}
+
 export async function cancelDailyNotes() {
     if (!supported) return;
     try {
-        await Notifications.cancelAllScheduledNotificationsAsync();
-        console.log("[notify] cancelled all");
+        await cancelMorningNotes();
+        console.log("[notify] cancelled morning notes");
     } catch (err) {
         console.warn("[notify] cancel failed:", err.message);
     }
@@ -104,7 +112,7 @@ export async function scheduleDailyNotes(cityName, weather) {
 
     try {
         await ensureChannel();
-        await Notifications.cancelAllScheduledNotificationsAsync();
+        await cancelMorningNotes();
 
         const now = Date.now();
         const { daily } = weather;

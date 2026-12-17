@@ -1,6 +1,7 @@
 import React from "react";
 import { WeatherWidget } from "./WeatherWidget";
 import { getHomeWeather } from "./homeWeather";
+import { scheduleWeatherAlerts } from "../notifications/scheduleAlerts";
 import { CLOCK_WIDGETS, drawClockWidget } from "./clockWidget";
 import { track, trackWidgetDaily } from "../utils/analytics";
 
@@ -33,6 +34,8 @@ export async function widgetTaskHandler({ widgetAction, widgetInfo, renderWidget
     if (widgetAction === "WIDGET_DELETED" || widgetAction === "WIDGET_CLICK") return;
 
     const data = await getHomeWeather(); // never throws
+    // The 30-min refresh is also our only background chance to warn about rain (never throws)
+    if (data.weather) await scheduleWeatherAlerts(data.city, data.weather);
 
     if (CLOCK_WIDGETS[widgetInfo.widgetName]) {
         await drawClockWidget(widgetInfo, data);

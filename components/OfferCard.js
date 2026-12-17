@@ -25,6 +25,15 @@ export const OFFERS = {
         accept: "Try it",
         acceptIcon: "volume-high",
     },
+    // Not a feature offer: shown by hooks/useAppUpdate.js when Google Play has a newer version
+    update: {
+        icon: "rocket-launch-outline",
+        tint: "#86EFAC",
+        title: "A new version is ready",
+        text: "Surreal Weather has an update on Google Play with fixes and new touches. It only takes a moment.",
+        accept: "Update",
+        acceptIcon: "download",
+    },
     widget: {
         icon: "widgets-outline",
         tint: "#C4B5FD",

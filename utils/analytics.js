@@ -9,7 +9,7 @@ import * as firebase from "../services/firebase";
  * tapped / seen, plus Firebase's own basics (device, country, app version).
  *
  * Events (snake_case, GA4 limits: name ≤ 40 chars, string/number params):
- *   screen_view         weather | city_picker | settings | share | climate_outlook
+ *   screen_view         weather | city_picker | settings | share | climate_outlook | feedback | more_apps
  *   weather_view        { sky, phase, home }          a city's weather was shown
  *   city_switch / city_add / city_remove / city_make_home
  *   refresh                                            pull-to-refresh
@@ -25,6 +25,12 @@ import * as firebase from "../services/firebase";
  *   widget_added / widget_removed / widget_resized { widget }
  *   widget_active       { widget }   at most once a day per widget type
  *   notification_open
+ *   hub_answer          { kind }      a Feedback Hub question was answered (card or sheet)
+ *   hub_card_dismiss                  "Not now" on the question card
+ *   feedback_sent                     "Write to us" message sent
+ *   more_app_open       { app, from } tapped one of ShahKings' other apps (from: home / settings)
+ *   weather_alerts_toggle { value }   Settings "Rain & storm alerts" switch: on / off
+ *   app_update          { choice }    "A new version" card: update / later
  * User properties: sound, units_temp, morning_note.
  *
  * Settings are read once before the first event, so an opted-out user

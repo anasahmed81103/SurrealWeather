@@ -10,20 +10,22 @@ import { setUserProperty, track, trackScreen } from "../utils/analytics";
  *   - weather_view: once per city weather shown (sky kind + day phase)
  *   - user properties: sound, units, morning note (to split reports)
  *   - notification_open: the app was opened from the 7:30 note
- * `open` = { picker, settings, share, outlook } booleans.
+ * `open` = { picker, settings, share, outlook, feedback, apps } booleans.
  * ------------------------------------------------------------------ */
 
+// [open-flag, screen name], topmost sheet first
+const SCREENS = [
+    ["feedback", "feedback"],
+    ["apps", "more_apps"],
+    ["outlook", "climate_outlook"],
+    ["share", "share"],
+    ["settings", "settings"],
+    ["picker", "city_picker"],
+];
+
 export default function useUsageTracking({ open, cityName, isHome, weatherTime, sky, phase, soundOn, tempUnit, notesOn }) {
-    // Topmost first: the outlook and share cover everything else
-    const screen = open.outlook
-        ? "climate_outlook"
-        : open.share
-          ? "share"
-          : open.settings
-            ? "settings"
-            : open.picker
-              ? "city_picker"
-              : "weather";
+    // Topmost first: the first open sheet in this list is the screen
+    const screen = SCREENS.find(([key]) => open[key])?.[1] ?? "weather";
     // NOTE: effects here use { } bodies on purpose — an effect must return nothing or a
     // cleanup function. Returning null (e.g. `a && b()`) crashes React on the next change.
     useEffect(() => {

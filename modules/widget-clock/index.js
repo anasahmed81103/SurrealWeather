@@ -21,6 +21,16 @@ export const available = Boolean(WidgetClock);
  *   data:        { city, temp, label, details, sky, art } — sky / art are SVG strings
  *   transparent: true → no background, small weather icon instead
  */
+/** No internet during a widget refresh → Android re-runs the refresh once it's back (NetworkRefreshJob.kt). */
+export function refreshWhenOnline() {
+    try {
+        return WidgetClock?.refreshWhenOnline?.() ?? false;
+    } catch (err) {
+        console.warn("[widget] couldn't schedule refresh-when-online:", err.message);
+        return false;
+    }
+}
+
 export async function render(widgetId, data, transparent) {
     if (!WidgetClock) return false;
     return WidgetClock.render(widgetId, JSON.stringify(data), transparent);

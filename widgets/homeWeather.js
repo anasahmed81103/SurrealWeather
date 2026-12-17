@@ -1,6 +1,7 @@
 import { initDb, getAllCities, getWeather, saveWeather } from "../db/citiesDb";
 import { fetchWeather, isValidWeather } from "../services/weatherApi";
 import { loadUnits } from "../utils/units";
+import { refreshWhenOnline } from "../modules/widget-clock";
 
 /* ------------------------------------------------------------------
  * getHomeWeather — the data the home-screen widget shows.
@@ -9,6 +10,9 @@ import { loadUnits } from "../utils/units";
  * (the same one the app uses). Only hits the network if the cache is
  * older than the widget's refresh window, so the widget and the app
  * never fetch the same weather twice.
+ *
+ * Offline: shows the last saved copy and asks Android to refresh again
+ * the moment the internet is back (modules/widget-clock NetworkRefreshJob).
  *
  * Always resolves: { city, weather } — weather may be null if there's
  * no data at all (app never opened yet, or offline with no cache).
@@ -43,6 +47,7 @@ export async function getHomeWeather() {
         } catch (err) {
             // Offline: show the last saved copy, however old
             console.warn("[widget] fetch failed:", err.message);
+            refreshWhenOnline(); // don't wait 30 min: Android re-runs this as soon as the internet is back
             const stale = await getWeather(home.name, Infinity).catch(() => null);
             return { city: home.name, weather: isValidWeather(stale) ? stale : null };
         }

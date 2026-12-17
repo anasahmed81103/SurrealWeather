@@ -13,6 +13,7 @@ import { temp as toTemp } from "../utils/units";
  * local date + time, and three round buttons on the right:
  *   share your sky (tinted, so it's easy to find) · sound on/off · settings.
  * `nudge` (optional) shows the SoundNudge bubble under the 🔊 button.
+ * `settingsDot`: a small dot on ⚙ when the team has replied to feedback.
  * Sits right under the phone's status bar using safe-area insets,
  * transparent so the sky shows through.
  *
@@ -24,7 +25,7 @@ import { temp as toTemp } from "../utils/units";
 // Scroll range (px) over which the date line turns into the compact line
 const SWAP = [120, 200];
 
-export default function CityHeader({ cityName, isHome, localTime, onPress, soundOn, onToggleSound, onOpenSettings, onShare, nudge, scrollY, temp, label }) {
+export default function CityHeader({ cityName, isHome, localTime, onPress, soundOn, onToggleSound, onOpenSettings, onShare, nudge, scrollY, temp, label, settingsDot }) {
     const insets = useSafeAreaInsets();
     const compact = scrollY && temp != null;
     const dateOpacity = compact ? scrollY.interpolate({ inputRange: SWAP, outputRange: [1, 0], extrapolate: "clamp" }) : 1;
@@ -57,7 +58,7 @@ export default function CityHeader({ cityName, isHome, localTime, onPress, sound
 
             {onShare && <RoundButton icon="share-variant" on accent onPress={onShare} />}
             <RoundButton icon={soundOn ? "volume-high" : "volume-off"} on={soundOn} onPress={onToggleSound} />
-            <RoundButton icon="cog-outline" on onPress={onOpenSettings} />
+            <RoundButton icon="cog-outline" on onPress={onOpenSettings} dot={settingsDot} />
 
             {nudge && (
                 <View style={[styles.nudge, { top: insets.top + 52, right: 20 + insets.right }]} pointerEvents="box-none">
@@ -70,10 +71,11 @@ export default function CityHeader({ cityName, isHome, localTime, onPress, sound
 }
 
 // Small translucent circle; dimmed icon when the feature is off, sky-blue tint for `accent`
-function RoundButton({ icon, on, accent, onPress }) {
+function RoundButton({ icon, on, accent, onPress, dot }) {
     return (
         <PressableScale style={[styles.roundButton, on && styles.roundOn, accent && styles.roundAccent]} onPress={onPress} hitSlop={6} scaleTo={0.85}>
             <MaterialCommunityIcons name={icon} size={21} color={on ? "#fff" : "rgba(255,255,255,0.55)"} />
+            {dot && <View style={styles.dot} />}
         </PressableScale>
     );
 }
@@ -129,4 +131,15 @@ const styles = StyleSheet.create({
     roundOn: { backgroundColor: "rgba(255,255,255,0.18)", borderColor: "rgba(255,255,255,0.22)" },
     roundAccent: { backgroundColor: "rgba(125,211,252,0.28)", borderColor: "rgba(125,211,252,0.6)" },
     nudge: { position: "absolute", alignItems: "flex-end" },
+    dot: {
+        position: "absolute",
+        top: 6,
+        right: 6,
+        width: 9,
+        height: 9,
+        borderRadius: 5,
+        backgroundColor: "#F9A8D4",
+        borderWidth: 1.5,
+        borderColor: "#0B1838",
+    },
 });

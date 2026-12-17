@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Refreshes the widgets as soon as the internet is back (NetworkRefreshJob.kt) -->
+        <service
+            android:name="expo.modules.widgetclock.NetworkRefreshJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+    </application>
+</manifest>

@@ -5,7 +5,8 @@ import expo.modules.kotlin.modules.ModuleDefinition
 import org.json.JSONObject
 
 /* ------------------------------------------------------------------
- * WidgetClockModule — the bridge JS calls: WidgetClock.render(...).
+ * WidgetClockModule — the bridge JS calls: WidgetClock.render(...) and
+ * WidgetClock.refreshWhenOnline() (see NetworkRefreshJob).
  * All the drawing lives in ClockWidgetView; this only unpacks arguments.
  *
  * AsyncFunction: runs off the JS thread (SVG → bitmap takes a few ms).
@@ -20,6 +21,12 @@ class WidgetClockModule : Module() {
             val context = appContext.reactContext ?: return@AsyncFunction false
             ClockWidgetView.render(context, widgetId, JSONObject(json), transparent)
             true
+        }
+
+        // Widget refresh found no internet → refresh again the moment it's back
+        Function("refreshWhenOnline") {
+            val context = appContext.reactContext ?: return@Function false
+            NetworkRefreshJob.schedule(context)
         }
     }
 }

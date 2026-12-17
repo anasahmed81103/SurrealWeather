@@ -10,10 +10,16 @@ import useSoundSetting from "../hooks/useSoundSetting";
 import useAmbientSound from "../hooks/useAmbientSound";
 import useClimateHistory from "../hooks/useClimateHistory";
 import useDailyNotes from "../hooks/useDailyNotes";
+import useWeatherAlerts from "../hooks/useWeatherAlerts";
+import WeatherAlertCard, { SHOW_WITHIN_MS } from "../components/WeatherAlertCard";
+import { nextEvent } from "../utils/weatherAlerts";
 import useUnits from "../hooks/useUnits";
 import useFirstRunOffers from "../hooks/useFirstRunOffers";
 import useUsageTracking from "../hooks/useUsageTracking";
 import useAnalyticsSetting from "../hooks/useAnalyticsSetting";
+import useFeedbackHub from "../hooks/useFeedbackHub";
+import useMoreApps from "../hooks/useMoreApps";
+import useAppUpdate from "../hooks/useAppUpdate";
 import { track } from "../utils/analytics";
 import { canPinWidget, pinWidget } from "../widgets/pinWidget";
 import { cityNow, deviceOffsetSeconds, getDayPhase, parseCityTime } from "../utils/time";
@@ -31,7 +37,12 @@ import HourlyChart from "../components/HourlyChart";
 import DailyForecast from "../components/DailyForecast";
 import WeatherDetails from "../components/WeatherDetails";
 import HistoryCard from "../components/details/HistoryCard";
-import OfferCard from "../components/OfferCard";
+import OfferCard, { OFFERS } from "../components/OfferCard";
+import AttentionCard from "../components/AttentionCard";
+import QuestionCard from "../components/hub/QuestionCard";
+import FeedbackSheet from "../components/hub/FeedbackSheet";
+import MoreAppsSheet from "../components/hub/MoreAppsSheet";
+import MoreAppsCard from "../components/hub/MoreAppsCard";
 import SettingsSheet from "../components/SettingsSheet";
 import ShareSheet from "../components/ShareSheet";
 import StatusMessage from "../components/StatusMessage";
@@ -55,6 +66,13 @@ import { colors, fonts } from "../components/theme";
  *   SettingsSheet       (units, sound, morning note, widget — ⚙ in the header)
  *   ShareSheet          ("Share your sky" picture, from the hero)
  *   ClimateScreen       (full-screen outlook, from "Explore the year")
+ *   FeedbackSheet       (Feedback Hub: questions, write to us, replies — Settings)
+ *   MoreAppsSheet       (ShahKings' other apps — Settings)
+ * Right under the hero: WeatherAlertCard when rain / snow / a storm starts
+ * within 6 h (or is on now), then OfferCard "update" when Google Play has a newer
+ * version (hooks/useAppUpdate.js). Under the forecast: the OfferCard (sound / widget, once each), then a
+ * Feedback Hub QuestionCard (own slot, so offers never hide it); at the
+ * very bottom, MoreAppsCard (ShahKings' other apps).
  *
  * All data/state comes from useCityWeather().
  * ------------------------------------------------------------------ */
@@ -67,6 +85,7 @@ const DEBUG_SCENE = null;
 
 const STAGGER_MS = 110; // delay between each card's entrance
 const PARALLAX = 80; // how far (px) the sky drifts while scrolling
+const MORE_APPS_DELAY_MS = 4000; // let the weather (and the hub's first sync) go first
 
 export default function WeatherScreen() {
     const insets = useSafeAreaInsets();
@@ -75,6 +94,8 @@ export default function WeatherScreen() {
     const [outlookOpen, setOutlookOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [shareOpen, setShareOpen] = useState(false);
+    const [feedbackOpen, setFeedbackOpen] = useState(false);
+    const [appsOpen, setAppsOpen] = useState(false);
     const { city, isHome, cities, weather, status, refreshing, refresh, selectCity, addPlace, removeCity, makeHome } =
         useCityWeather();
 
@@ -114,14 +135,24 @@ export default function WeatherScreen() {
 
     // 7:30 AM forecast notification (home city only): on by default, permission asked once on first launch
     const notes = useDailyNotes(city?.name, weather, isHome, units);
+    const alerts = useWeatherAlerts(city?.name, weather, isHome, notes.notesOn); // rain / storm notifications (home)
+    // On-screen heads-up for whichever city is shown (re-worked each render, so "in 40 min" stays current)
+    const spell = weather ? nextEvent(weather) : null;
+    const showSpell = spell && spell.startMs - Date.now() < SHOW_WITHIN_MS;
 
     // Nudges: one-time cards (try sound → add a widget) + a sound bubble now and then
     const offers = useFirstRunOffers(soundOn);
 
+    // ShahKings Feedback Hub: questions (card + Feedback sheet), replies, more apps
+    const hub = useFeedbackHub();
+    const appUpdate = useAppUpdate(); // "new version on Google Play" card under the hero
+    // Other ShahKings apps for the bottom of the page: once per app start, after the weather
+    const moreApps = useMoreApps(hub.available, MORE_APPS_DELAY_MS);
+
     // Usage stats (Google Analytics via Firebase): screens + weather shown here, taps in the handlers below
     const stats = useAnalyticsSetting();
     useUsageTracking({
-        open: { picker: pickerOpen, settings: settingsOpen, share: shareOpen, outlook: outlookOpen },
+        open: { picker: pickerOpen, settings: settingsOpen, share: shareOpen, outlook: outlookOpen, feedback: feedbackOpen, apps: appsOpen },
         cityName: city?.name,
         isHome,
         weatherTime: ready ? weather.current.time : null,
@@ -145,6 +176,7 @@ export default function WeatherScreen() {
     const openPicker = () => { tap(); setPickerOpen(true); };
     const openOutlook = () => { tap(); setOutlookOpen(true); track("outlook_open"); };
     const onToggleNotes = () => { tap(); notes.toggle(); track("morning_note_toggle", { value: notes.notesOn ? "off" : "on" }); };
+    const onToggleAlerts = () => { tap(); alerts.toggle(); track("weather_alerts_toggle", { value: alerts.alertsOn ? "off" : "on" }); };
     const openSettings = () => { tap(); setSettingsOpen(true); };
     const openShare = (from) => { tap(); setShareOpen(true); track("share_open", { from }); };
     const onAddWidget = () => { tap(); pinWidget(); track("widget_pin_request", { from: "settings" }); };
@@ -154,6 +186,13 @@ export default function WeatherScreen() {
     const onAddPlace = (place) => { track("city_add"); return addPlace(place); };
     const onRemoveCity = (name) => { track("city_remove"); return removeCity(name); };
     const onMakeHome = (name) => { track("city_make_home"); return makeHome(name); };
+    // Settings rows that open another sheet: close Settings first
+    const openFeedback = () => { tap(); setSettingsOpen(false); setFeedbackOpen(true); };
+    const openMoreApps = () => { tap(); setSettingsOpen(false); setAppsOpen(true); };
+    const answerCard = async (question, value, requestId) => {
+        await hub.answer(question, value, requestId); // throws → the card shows "Couldn't send"; thanks toast in the hook
+        tap();
+    };
     const offerActions = {
         sound: { accept: () => { setSound(true); offers.done("sound"); }, dismiss: () => offers.done("sound") },
         widget: {
@@ -198,6 +237,7 @@ export default function WeatherScreen() {
                 scrollY={ready ? scrollY : null}
                 temp={weather?.current.temperature_2m}
                 label={weather ? getWeatherInfo(weather.current.weather_code).label : ""}
+                settingsDot={hub.unread > 0}
             />
 
             {ready ? (
@@ -220,6 +260,19 @@ export default function WeatherScreen() {
                                 <FadeIn delay={0}>
                                     <CurrentWeather weather={weather} scrollY={scrollY} onShare={() => openShare("hero")} />
                                 </FadeIn>
+                                {showSpell && (
+                                    <FadeIn delay={STAGGER_MS}>
+                                        <WeatherAlertCard event={spell} />
+                                    </FadeIn>
+                                )}
+                                {appUpdate.available && (
+                                    <FadeIn delay={STAGGER_MS}>
+                                        {/* hops, shines and glows until answered (components/AttentionCard.js) */}
+                                        <AttentionCard tint={OFFERS.update.tint} label="UPDATE">
+                                            <OfferCard offer="update" onAccept={() => { tap(); appUpdate.update(); }} onDismiss={() => { tap(); appUpdate.later(); }} />
+                                        </AttentionCard>
+                                    </FadeIn>
+                                )}
                                 <FadeIn delay={STAGGER_MS * 1}>
                                     <HourlyChart hourly={weather.hourly} />
                                 </FadeIn>
@@ -235,6 +288,15 @@ export default function WeatherScreen() {
                                         />
                                     </FadeIn>
                                 )}
+                                {hub.cardQuestion && (
+                                    <FadeIn key={hub.cardQuestion.id} delay={STAGGER_MS * 3}>
+                                        <QuestionCard
+                                            question={hub.cardQuestion}
+                                            onAnswer={(value, requestId) => answerCard(hub.cardQuestion, value, requestId)}
+                                            onDismiss={() => { tap(); hub.dismiss(hub.cardQuestion); }}
+                                        />
+                                    </FadeIn>
+                                )}
                             </>
                         }
                         side={
@@ -247,6 +309,11 @@ export default function WeatherScreen() {
                                 <FadeIn delay={STAGGER_MS * 4}>
                                     <WeatherDetails weather={weather} localTime={localTime} southern={southern} />
                                 </FadeIn>
+                                {moreApps.apps.length > 0 && (
+                                    <FadeIn delay={STAGGER_MS * 5}>
+                                        <MoreAppsCard apps={moreApps.apps} />
+                                    </FadeIn>
+                                )}
                             </>
                         }
                     />
@@ -278,10 +345,18 @@ export default function WeatherScreen() {
                 onToggleSound={() => onToggleSound("settings")}
                 notesOn={notes.notesOn}
                 onToggleNotes={onToggleNotes}
+                alertsOn={alerts.alertsOn}
+                onToggleAlerts={onToggleAlerts}
                 onAddWidget={canPinWidget ? onAddWidget : null}
                 statsOn={stats.available ? stats.statsOn : null}
                 onToggleStats={stats.toggleStats}
+                onOpenFeedback={hub.available ? openFeedback : null}
+                feedbackBadge={hub.unread + hub.questions.length}
+                onOpenMoreApps={openMoreApps}
             />
+
+            <FeedbackSheet visible={feedbackOpen} onClose={() => setFeedbackOpen(false)} hub={hub} />
+            <MoreAppsSheet visible={appsOpen} onClose={() => setAppsOpen(false)} />
 
             {/* The share picture is a still of the same scene: same sky, skyline and moon */}
             <ShareSheet
